@@ -33,6 +33,20 @@ async function play(app: TestApp) {
   await expect(app.activeProfile()).toBeEnabled()
 }
 
+test('a borrowed profile renamed in the keyboard is renamed in the app too: the keyboard forgets it after the game', async ({ app }) => {
+  const { page } = app
+  await play(app)
+  await page.getByRole('button', { name: 'Rename “Shooter”' }).click()
+  const field = page.getByRole('textbox', { name: 'Name of profile 2' })
+  await field.fill('Arena')
+  await field.press('Enter')
+  await expect(page.getByText('Profile renamed')).toBeVisible()
+  await expect(page.getByRole('textbox', { name: 'Name of saved profile “Arena”' })).toBeVisible()
+  await app.programs()
+  await expect(names(app)).toHaveText(OWN)
+  await expect(page.getByRole('textbox', { name: 'Name of saved profile “Arena”' })).toBeVisible()
+})
+
 test('quitting during a game first gives the keyboard back what it held', async ({ app }) => {
   await play(app)
   const files = await loans(app)
