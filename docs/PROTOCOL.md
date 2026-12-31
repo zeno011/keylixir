@@ -33,7 +33,7 @@ While it writes a profile, the app checks just before each report that the profi
 | `2, 6` | Calibration: 0 opens, 1 closes |
 | `2, 8` | Lighting zones |
 | `2, 10` and `2, 11` | Double lighting, number of LEDs under the space bar |
-| `2, 12` | Rapid Trigger precision |
+| `2, 12` | Rapid Trigger precision, in µm (10, so 0.01 mm) |
 | `2, 13` | Lighting timeout, in minutes: **1 to read, 0 to write** |
 | `2, 14` | Macro capacity: how many (4), then how many actions in all (112). Reading another macro answers 255 instead of its number |
 | `2, 16` | Phantom press protection: **1 to read, 0 to write** |

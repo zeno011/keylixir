@@ -57,6 +57,7 @@ describe('backup', () => {
     expect(strip(await createBackup(kb, 'Test'))).toEqual(strip(saved))
     // The real keyboard leaves Mac mode at once: the app must never switch by itself.
     expect(port.sent.filter((d) => d[0] === 2 && d[1] === 4 && d[2] === 2)).toHaveLength(0)
+    port.keepsMac = true
     await kb.setSystem('MAC')
     await expect(restoreBackup(kb, saved)).rejects.toThrow('Mac keys')
     await kb.setSystem('WIN')

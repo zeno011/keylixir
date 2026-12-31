@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2 (31 December 2026)
+
+- The simulated keyboard, used by the demo and the tests, answers like the real one in four more cases: precision of Rapid Trigger, release point, Mac mode and factory reset. Nothing changes with a real keyboard.
+
 ## 1.0.1 (31 December 2026)
 
 First public version. Keylixir sets up the **KEYZ ELITE 400 HE** keyboard on Windows, without a browser, in English and French.

@@ -128,6 +128,8 @@ test('another key mode during a game: the place is given back first, and the gam
   const { page } = app
   await play(app)
   const files = await loans(app)
+  // Not this firmware, but another one might stay in Mac mode.
+  await page.evaluate(() => { (window as unknown as { keyboard: { keepsMac: boolean } }).keyboard.keepsMac = true })
   await app.open('Settings')
   await page.getByText('Mac', { exact: true }).click()
   // Its profile only has the Windows keys: nothing is borrowed.

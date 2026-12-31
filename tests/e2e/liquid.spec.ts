@@ -258,8 +258,8 @@ test('one canvas behind the page draws the panels and what moves at rest, across
   await page.evaluate(() => document.querySelector<HTMLCanvasElement>('main > canvas.liquid-board')!.getContext('webgl')!.getExtension('WEBGL_lose_context')!.loseContext())
   await expect.poll(state).toMatchObject({ canvas: null, shaded: 0, poured: 0, panel: 'rgb(29, 32, 37)' })
   expect((await state()).pools).toBeGreaterThan(2)
-  await page.getByRole('button', { name: 'Mac', exact: true }).click()
-  await expect(page.getByRole('button', { name: 'Mac', exact: true })).toHaveAttribute('data-lit', '', { timeout: 6000 })
+  await page.getByRole('button', { name: 'Abyss', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Abyss', exact: true })).toHaveAttribute('data-lit', '', { timeout: 6000 })
 })
 
 test('a second canvas draws the bar and its logo at rest, gives the logo back to the page under the pointer, and everything comes back without it', async ({ app }) => {
