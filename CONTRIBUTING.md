@@ -20,7 +20,7 @@ npx install-electron   # only if the Electron binary is missing
 | `npm test` | Unit and functional tests |
 | `npm run test:e2e` | Builds, then drives the whole app on the simulated keyboard |
 | `npm run check` | All the checks above |
-| `npm run screenshots` | Takes the pictures of the documentation again |
+| `npm run screenshots` | Takes the pictures of the documentation again. For the French ones: `npm run screenshots -- docs/images/fr fr` |
 | `npm run dist` | Builds the installer in `release/`, with its SHA-256. Publishes nothing |
 
 GitHub can run them too, on Ubuntu and Windows, except the end-to-end tests: on its machines, the clicks of these tests stay blocked. They are only proven by `npm run check` on a Windows PC, which is required before a release. The checks of GitHub are started by hand: Actions > Checks > Run workflow. On a private repository they use the minutes of the GitHub plan.
@@ -52,7 +52,7 @@ To add a setting:
 5. Add the control to its page, with `run` for writes.
 6. Update `docs/PROTOCOL.md` and `CHANGELOG.md`.
 
-Code, comments and documentation are in English. A comment gives a reason, not what the code already shows.
+Code, comments and documentation are in English. The README and the user guide also exist in French (`README.fr.md`, `docs/GUIDE.fr.md`): change both languages together. A comment gives a reason, not what the code already shows.
 
 ## Texts and languages
 

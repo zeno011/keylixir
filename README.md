@@ -1,5 +1,7 @@
 # Keylixir
 
+**English** · [Français](README.fr.md)
+
 Windows desktop app to set up the **KEYZ ELITE 400 HE** keyboard, without a browser. In English and French.
 
 > Independent project, not affiliated with, approved or supported by The G-Lab. "KEYZ" and "The G-Lab" belong to their owners.

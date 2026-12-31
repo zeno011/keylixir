@@ -9,6 +9,7 @@ First public version. Keylixir sets up the **KEYZ ELITE 400 HE** keyboard on Win
 - **Profiles**: the four of the keyboard, and as many as you like saved in the app
 - **Games**: the keyboard takes the profile of the game you are playing
 - **Next to the clock**: change profile from the icon, and see the active one in the corner of the screen
+- The README and the user guide are in English and [in French](https://github.com/zeno011/keylixir/blob/main/docs/GUIDE.fr.md)
 
 Only checked on a KEYZ ELITE 400 HE BW with firmware 0.0.2.0, on Windows 11. With another firmware, the app does not connect. Before your first changes, open **Profiles** and click **Save all the profiles**.
 

@@ -1,5 +1,7 @@
 # User guide
 
+**English** · [Français](GUIDE.fr.md)
+
 ## Before you start
 
 Open **Profiles** and click **Save all the profiles**: the four profiles of the keyboard are copied into the app. One that is already there as it is is not copied twice. **Save the active profile** only takes the active one. **Export** also creates a file you can store elsewhere. A saved profile only holds the active system (Windows or Mac).
