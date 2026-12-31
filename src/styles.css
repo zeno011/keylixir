@@ -1,0 +1,596 @@
+:root {
+  color-scheme: dark;
+  --bg: #15171b; --panel: #1d2025; --cap: #2b2f36; --line: #383d46; --text: #eceef1; --muted: #a2a9b4;
+  --rim: #6b7380; --rim-over: #8b94a2;
+  /* What is written on the liquid. */
+  --ink: #0c1420;
+  /* Menus and messages above the page, and what a pointer is over. */
+  --pop: #282c34; --over: #383e48;
+  /* What can be clicked: a grey shape without an edge, with a wave at the top and a fainter one behind it. The liquid fills it. */
+  --shape: 3px 3px 12px 12px;
+  --shade: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 6' preserveAspectRatio='none' fill='%232d323a'%3E%3Cpath d='M0 3.6C15 2.1 31 2.1 46 3.6S77 5.1 92 3.6V6H0z'/%3E%3C/svg%3E") 0 0 / 92px 6px repeat-x, linear-gradient(#2d323a, #2d323a) 0 5.5px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 6' preserveAspectRatio='none' fill='%232d323a' fill-opacity='.5'%3E%3Cpath d='M0 2.2C15 3.7 31 3.7 46 2.2S77 .7 92 2.2V6H0z'/%3E%3C/svg%3E") 0 0 / 92px 6px repeat-x;
+  --shade-over: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 6' preserveAspectRatio='none' fill='%23383e48'%3E%3Cpath d='M0 3.6C15 2.1 31 2.1 46 3.6S77 5.1 92 3.6V6H0z'/%3E%3C/svg%3E") 0 0 / 92px 6px repeat-x, linear-gradient(#383e48, #383e48) 0 5.5px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 6' preserveAspectRatio='none' fill='%23383e48' fill-opacity='.5'%3E%3Cpath d='M0 2.2C15 3.7 31 3.7 46 2.2S77 .7 92 2.2V6H0z'/%3E%3C/svg%3E") 0 0 / 92px 6px repeat-x;
+  --accent: #9fe5fb; --good: #6fd39a; --warn: #f2b65a; --bad: #ff8278;
+  --liquid-a: #9fe5fb; --liquid-b: #c8b7fb;
+  /* Side of a selected key, and hues of the lights of the welcome page. Other themes: see theme.ts. */
+  --held: #7d86c9; --glow: 185; --glow-span: 95; --glow-tone: 85%;
+  /* Empty glass of the name, darker than its liquid. */
+  --glass: #aab2be;
+  /* Corners of everything that frames something. */
+  --corner: 12px;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E");
+  /* Surface of a liquid, repeated and as high as wanted. */
+  --ripple: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 3' preserveAspectRatio='none'%3E%3Cpath d='M0 1.5Q4.5-1.5 9 1.5T18 1.5V3H0z'/%3E%3C/svg%3E");
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1); --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  font: 14px/1.45 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+}
+@property --wave-a { syntax: '<color>'; inherits: true; initial-value: #9fe5fb; }
+@property --wave-b { syntax: '<color>'; inherits: true; initial-value: #c8b7fb; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 22px; font-weight: 600; }
+h2 { font-size: 15px; font-weight: 600; }
+h3 { font-size: 14px; font-weight: 500; }
+button, input, select, .button { font: inherit; color: inherit; }
+button, .button, select { background: var(--shade); border: 0; border-radius: var(--shape); padding: 8px 16px 6px; min-height: 34px; }
+button, .button, select { cursor: pointer; transition: color 0.25s, scale 0.25s var(--spring); }
+button:active:not(:disabled, .key), .button:active { scale: 0.96; transition-duration: 0.25s, 0.06s; }
+select:is(:hover, :open):not(:disabled) { background: var(--shade-over); }
+button:disabled, .off { opacity: 0.45; cursor: default; }
+button[aria-pressed='true'], .full { color: var(--ink); font-weight: 600; }
+/* The waves of the grey shapes never stop. They are paused here and moved on by a slow clock: see Dyes in liquid/controls.tsx. */
+:is(button, .button):not(.key, .link, .vessel, nav *, select *, .choice *, .list *, .effects *, .side-leds *, .leds *), select, .basin, input[type='checkbox'], .groove, .gauge,
+:is(.choice, .effects, .list) > :is(button, .button)::before { animation: drift 4.6s linear infinite paused; }
+input[type='checkbox']::after, .rows li.current::before { animation: drift-mask 4.6s linear infinite paused; }
+/* With moving liquid: see liquid/controls.tsx. */
+.liquid, .button { position: relative; isolation: isolate; overflow: hidden; }
+.full small { color: inherit; }
+.dyes { position: absolute; }
+/* Drawn by one canvas behind the page when it can: see board.ts. The panels and the buttons it draws let it show through. */
+main[data-canvas] { position: relative; }
+main[data-canvas] section { background: none; }
+[data-drawn], [data-shaded] { background-size: 0 0 !important; animation: none !important; }
+:is(.choice, .effects, .list) > [data-shaded]::before, input[data-shaded]::after { visibility: hidden; animation: none !important; }
+main > canvas.liquid-board { position: absolute; left: 0; z-index: -1; max-width: none; margin: 0; pointer-events: none; }
+/* In the bar, which keeps its background, under what it holds. */
+/* Drawn by the canvas of the bar: still there for screen readers. */
+.potion[data-pictured] :is(.flask, .wordmark) { opacity: 0; }
+.bar > canvas.liquid-board { position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; }
+.liquid-view { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; fill: url(#dye-liquid); pointer-events: none; }
+.danger .liquid-view { fill: url(#dye-danger); }
+.behind { opacity: 0.35; }
+.crest { fill: none; stroke: #ffffff; opacity: 0.75; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.danger:not(.full, .toast) { color: var(--bad); }
+.danger:hover:not(:disabled, .full) { color: var(--text); }
+button.link { position: relative; isolation: isolate; overflow: hidden; background: none; border: 0; border-radius: 1px 1px 4px 4px; min-height: 0; padding: 2px 0 5px; color: var(--accent); }
+button.link.bad { color: var(--bad); }
+.link.bad .liquid-view { fill: url(#dye-danger); }
+.sign { display: block; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.muted, small { color: var(--muted); }
+button[aria-pressed='true'] small { color: inherit; font-weight: 400; }
+.good { color: var(--good); }
+.warn { color: var(--warn); }
+.error { color: var(--bad); }
+/* Menus: the list hangs under its button. */
+select, ::picker(select) { appearance: base-select; }
+select { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; gap: 8px; min-width: 0; color: var(--text); }
+select > button { all: unset; flex: 1; min-width: 0; }
+select > button span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+select::picker-icon { content: ''; flex: none; width: 12px; height: 8px; background: var(--muted); mask: var(--chevron); transition: rotate 0.3s; }
+select:open::picker-icon { rotate: 180deg; }
+select:disabled { opacity: 0.45; cursor: default; }
+::picker(select) {
+  box-sizing: border-box; position-anchor: auto; position-area: none; inset: anchor(bottom) auto auto anchor(left); width: anchor-size(width); min-width: 0; max-height: 320px; margin: 3px 0; padding: 0;
+  overflow: hidden auto; border: 0; border-radius: var(--shape); background: var(--pop); color: var(--text); box-shadow: 0 14px 24px rgb(0 0 0 / 0.6);
+  clip-path: inset(0 -30px 100%); opacity: 0;
+  transition: clip-path 0.32s var(--ease), opacity 0.2s, overlay 0.32s allow-discrete, display 0.32s allow-discrete;
+}
+.upwards::picker(select) { inset: auto auto anchor(top) anchor(left); box-shadow: 0 -8px 24px rgb(0 0 0 / 0.6); clip-path: inset(100% -30px 0); }
+select:open::picker(select) { clip-path: inset(0 -30px -40px); opacity: 1; }
+select.upwards:open::picker(select) { clip-path: inset(-40px -30px 0); }
+@starting-style {
+  select:open::picker(select) { clip-path: inset(0 -30px 100%); opacity: 0; }
+  select.upwards:open::picker(select) { clip-path: inset(100% -30px 0); opacity: 0; }
+}
+.menu { position: relative; isolation: isolate; padding: 4px 6px 6px; }
+.menu option { display: flex; align-items: center; gap: 8px; min-height: 32px; margin-bottom: 2px; padding: 5px 9px 2px; border-radius: 12px; background: none; color: #c9ced6; cursor: pointer; outline: none; transition: color 0.2s; }
+.menu option::checkmark { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50% / 60% 60% 40% 40%; background: linear-gradient(135deg, var(--liquid-a), var(--liquid-b)); }
+.menu option:hover:not(:disabled) { color: #ffffff; }
+.menu option[data-lit]:not(:disabled) { color: var(--ink); font-weight: 600; }
+.menu option[data-lit]::checkmark { background: var(--ink); }
+.menu option:disabled { opacity: 0.45; cursor: default; }
+.menu optgroup { padding: 4px 0 0; color: var(--muted); font-size: 12px; font-weight: 400; }
+.menu optgroup option { font-size: 14px; }
+/* Fields: a grey shape too, with a little liquid under what is typed. See Shallow. */
+.basin { position: relative; isolation: isolate; display: inline-flex; align-items: center; min-height: 34px; padding: 0 10px; overflow: hidden; border-radius: var(--shape); background: var(--shade); cursor: text; }
+.basin:is(:hover, :focus-within):not(:has(:disabled)) { background: var(--shade-over); }
+.basin:has(:disabled) { opacity: 0.45; cursor: default; }
+.basin input { flex: 1; width: 100%; min-width: 0; padding: 5px 0 7px; border: 0; outline: none; background: none; }
+.basin input::placeholder { color: #a2a9b4; }
+.liquid-view .film { fill: var(--rim); transition: fill 0.2s; }
+:is(.basin, .link, summary, .empty):hover .film { fill: var(--rim-over); }
+.basin:has([type='number']) { width: 80px; }
+input::-webkit-inner-spin-button { appearance: none; width: 12px; height: 22px; opacity: 0; cursor: pointer; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 22' fill='none' stroke='%23a2a9b4' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 8l4-4 4 4M2 14l4 4 4-4'/%3E%3C/svg%3E") center / 12px 22px no-repeat; }
+:is(input:hover, input:focus)::-webkit-inner-spin-button { opacity: 1; }
+/* Hidden, but still reachable with the keyboard. */
+input[type='file'] { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; opacity: 0; }
+.button { display: inline-flex; align-items: center; }
+.button:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.color { gap: 7px; padding-left: 11px; }
+.color input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+.brush { flex: none; width: 20px; height: 20px; }
+.brush .outline { stroke: var(--text); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.paint { display: inline-flex; align-items: center; gap: 7px; padding: 7px 16px 5px 11px; }
+.paint.full .outline { stroke: var(--ink); }
+/* A small shape that fills up, with a surface that moves on while it rises. */
+input[type='checkbox'] { appearance: none; position: relative; flex: none; width: 19px; height: 19px; margin: 0; overflow: clip; border-radius: 2px 2px 7px 7px; background: var(--shade); background-size: 46px 4px, auto, 46px 4px; background-position: 0 0, 0 3.5px, 0 0; cursor: inherit; }
+label:hover > input[type='checkbox']:enabled { background: var(--shade-over); background-size: 46px 4px, auto, 46px 4px; background-position: 0 0, 0 3.5px, 0 0; }
+input[type='checkbox']::after { content: ''; position: absolute; inset: 0; height: 26px; background: linear-gradient(to right, var(--liquid-a), var(--liquid-b)); --solid: 3.5px; mask: var(--ripple) 0 0 / 46px 4px repeat-x, linear-gradient(#000, #000) 0 3.5px / 100% 100% no-repeat; translate: 0 21px; transition: translate 0.5s ease-in-out; }
+input[type='checkbox']:checked::after { translate: 0 0; }
+.check input::before { content: ''; position: absolute; z-index: 1; inset: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230c1420' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9l3 3 5.5-6.5'/%3E%3C/svg%3E"); opacity: 0; transition: opacity 0.2s; }
+.check input:checked::before { opacity: 1; transition-delay: 0.2s; }
+.check { cursor: pointer; }
+::-webkit-scrollbar { width: 14px; height: 14px; }
+::-webkit-scrollbar-thumb { border: 4px solid transparent; border-radius: 6px 6px 9px 9px; background: var(--over) padding-box; }
+::-webkit-scrollbar-thumb:is(:hover, :active) { background: linear-gradient(var(--liquid-a), var(--liquid-b)) padding-box; }
+
+.shell { height: 100vh; overflow-y: auto; scrollbar-gutter: stable; }
+/* The bar shares the width of the content: its edges line up with those of the keyboard. */
+.bar { position: sticky; top: 0; z-index: 4; display: flex; align-items: stretch; gap: 20px; height: 68px; padding-inline: max(28px, calc((100% - 1180px) / 2)); background: var(--bg); border-bottom: 1px solid var(--line); }
+/* The letters stand on the same line as the names of the pages. */
+.brand { align-self: center; display: flex; align-items: center; gap: 12px; }
+.brand .wordmark { width: 130px; margin-top: 9px; }
+.wordmark { display: block; flex: none; overflow: visible; fill: none; stroke: var(--glass); stroke-width: 2.7; stroke-linecap: round; stroke-linejoin: round; }
+.wordmark circle { fill: var(--liquid-b); stroke: none; }
+.wordmark circle:first-of-type { fill: var(--liquid-a); }
+.edge { stroke: #ffffff; opacity: 0.75; }
+nav { position: relative; isolation: isolate; display: flex; align-items: center; margin-inline: auto; --liquid-a: var(--wave-a); --liquid-b: var(--wave-b); }
+nav .liquid-view { fill: url(#dye-page); }
+nav button { position: relative; height: 50px; background: none; border: 0; padding: 3px 11px 0; color: var(--muted); display: grid; justify-items: center; align-content: center; gap: 3px; font-size: 13px; }
+.icon { width: 22px; height: 22px; transition: rotate 0.35s var(--spring), translate 0.35s var(--spring); }
+nav button:hover .icon { rotate: -8deg; translate: 0 -1px; }
+nav button:hover:not([aria-current]) { background: var(--shade); color: var(--text); }
+nav button[aria-current] { color: var(--text); }
+nav button[data-lit] { color: var(--ink); }
+.divider { flex: none; width: 8px; height: 34px; margin-inline: 6px; }
+.divider .line { fill: none; stroke: var(--muted); stroke-linecap: round; opacity: 0.45; }
+.divider .drop { fill: var(--liquid-b); }
+.active-profile { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.active-profile select { width: 138px; }
+.version { font-size: 12px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+main { padding: 20px 28px 40px; display: flex; flex-direction: column; gap: 16px; }
+main > :not(.sr) { flex: none; width: 100%; max-width: 1180px; margin-inline: auto; }
+section { background: var(--panel); border-radius: var(--corner); padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+section > .slider, section > .picker, section > .slots, section > ol { width: 100%; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+.two > div { display: flex; flex-direction: column; gap: 14px; }
+.actions > a, dl + p > a { color: var(--accent); }
+.toolbar, .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.toolbar { min-height: 34px; }
+.undo { margin-left: 14px; }
+/* What to do with the brush has its own line, there from the start: the keyboard below must not move. */
+.brushes { min-height: 64px; align-content: flex-start; }
+.brushes > .button.color { margin-left: auto; }
+.brushes > p { flex-basis: 100%; margin: 0; line-height: 21px; }
+/* Says that the colours do not move, and where to change it. */
+.reminder { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 0; color: var(--muted); }
+/* The glow of the keyboard goes behind the buttons and panels next to it. */
+main { isolation: isolate; }
+main > .reminder, main > .toolbar, main > section { position: relative; z-index: 1; }
+section > .toolbar { width: 100%; }
+.toolbar > span:first-child, .toolbar > .choice:first-child + span { margin-right: auto; color: var(--muted); }
+
+/* Colours of the real keys: skirt, face and text. What is written on them follows. */
+.white { --skirt: #d1d1d9; --face: #f6f6f8; --text: #2a2e36; --muted: #555c68; --good: #0c6b3c; --warn: #8f4d00; }
+.grey { --skirt: #12161d; --face: #282d37; --text: #f1f3f6; --muted: #c3c8d1; --good: #8ce6b2; --warn: #ffcc80; }
+.blue { --skirt: #2a3648; --face: #465e7f; --text: #f1f3f6; --muted: #c9d3e6; --good: #9cf0c0; --warn: #ffd08a; }
+.keyboard { isolation: isolate; position: relative; }
+.case { position: relative; padding: 5px; border-radius: 13px; background: linear-gradient(#1a1d24, #0b0d13); box-shadow: inset 0 0 0 1px #343a45, 0 14px 26px rgb(0 0 0 / 0.5); }
+.plate { padding: 18px 20px; border-radius: 9px; background: var(--plate); --plate: #f7f7f9; }
+.desk { position: absolute; z-index: -1; left: -22px; top: 4%; bottom: 4%; width: 70px; background: var(--strip); filter: blur(22px); opacity: 0.6; pointer-events: none; }
+.desk + .desk { left: auto; right: -22px; }
+.board { isolation: isolate; position: relative; container-type: inline-size; }
+/* What is under the plate, seen through its openings: the bottom, then the light. */
+.well { position: absolute; z-index: -1; clip-path: inset(2px); background: #a9abb8; pointer-events: none; }
+.glow, .cover { position: absolute; inset: 0; width: 100%; height: 100%; }
+.glow { filter: blur(3px) saturate(1.2); }
+/* On its own layer, so that it is not drawn again with the light. */
+.cover { fill: var(--plate); filter: drop-shadow(0 0 0.6px rgb(0 0 0 / 0.55)) drop-shadow(0 1.5px 1.5px rgb(0 0 0 / 0.55)); will-change: transform; }
+button.key { position: absolute; padding: 0.22cqw; min-height: 0; background: none; border: 0; border-radius: 0.6cqw; font-weight: 400; }
+button.key:disabled { opacity: 1; }
+.cap { display: block; width: 100%; height: 100%; padding: 1px 0.28cqw 0.5cqw; background: var(--skirt); color: var(--text); border-radius: 0.45cqw; transition: transform 0.3s var(--spring), color 0.25s, background 0.25s, box-shadow 0.25s; }
+.face { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; width: 100%; height: 100%; padding: 0.12cqw 0.25cqw; overflow: hidden; background: var(--face); border-radius: 0.36cqw; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22); text-align: left; }
+.grey .face, .blue .face, .centred .face { align-items: center; text-align: center; }
+.key:hover:not(:disabled, [data-wet]) .cap { transform: translateY(-0.12cqw); }
+.key:active:not(:disabled, [data-wet]) .cap { transform: translateY(0.16cqw) scale(0.96); transition-duration: 0.05s; }
+/* Faint under the pointer, so that the print stays readable on the liquid. */
+.key .liquid-view { opacity: 0.45; transition: opacity 0.25s; }
+/* On white, the liquid is pale enough. */
+.board:not(.painted) .white .liquid-view { opacity: 1; }
+:is(.key[aria-pressed='true'] .liquid-view, [data-soaked] .liquid-view) { opacity: 1; }
+/* The brush fills the keys with its colour. */
+.painted { --brush: #8b94a2; --brush-ink: var(--ink); }
+.painted .liquid-view { fill: var(--brush); }
+.face { transition: color 0.2s; }
+.face[data-soaked] { color: var(--brush-ink); }
+/* Full of liquid, brighter than any real key. */
+.key[aria-pressed='true'] .cap { --skirt: var(--held); --text: #0c1420; --muted: #1c2c45; --good: #06391f; }
+/* The liquid of the selected keys is drawn above them, in one piece: see fused.tsx. What is written on them goes above it, so nothing around it may hold it back. */
+.fused { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+/* The edges of the keys show through it a little. */
+.sheet { opacity: 0.85; }
+button.key[data-wet] .cap { transform: none; transition: color 0.25s; }
+.key[data-wet] .face { isolation: auto; }
+.key[data-wet] .liquid-view { visibility: hidden; }
+.key[data-wet] :is(.legend, .caption) { position: relative; z-index: 2; }
+.key[data-wet]:focus-visible { outline: none; }
+.key[data-wet]:focus-visible::after { content: ''; position: absolute; inset: 0.4cqw; z-index: 2; border: 2px solid var(--ink); border-radius: 0.36cqw; }
+/* The corner of Enter is cut out. */
+.iso .cap, .iso .face { clip-path: polygon(0 0, 100% 0, 100% 100%, 17% 100%, 17% 48%, 0 48%); }
+/* Cut without a clip, which would hold back what is written. */
+.iso[data-wet] :is(.cap, .face) { --fill: var(--skirt); clip-path: none; background: linear-gradient(var(--fill), var(--fill)) 0 0 / 100% 48% no-repeat, linear-gradient(to right, transparent 17%, var(--fill) 17%) 0 100% / 100% 52% no-repeat; box-shadow: none; }
+.iso[data-wet] .face { --fill: var(--face); }
+.iso .caption { margin-left: 17%; }
+.knob .cap, .knob .face { border-radius: 50%; }
+/* Volume knob: a rim, a black groove, then a hollow centre, in shade at the top and lit at the bottom. */
+.volume { position: absolute; top: -0.3cqw; display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, #050608 81%, transparent 84%), linear-gradient(#595b61, #1d1e22); box-shadow: 0 0 0 1px #08090b, 0 3px 6px rgb(0 0 0 / 0.4); }
+.volume::after { content: ''; width: 66%; aspect-ratio: 1; border-radius: 50%; background: linear-gradient(#272930, #4d505c); box-shadow: inset 0 0.22cqw 0.4cqw rgb(0 0 0 / 0.6), inset 0 -0.08cqw 0.12cqw rgb(255 255 255 / 0.2); }
+.locks { position: absolute; display: flex; flex-direction: column; justify-content: space-between; align-items: center; color: #8a8f99; font-size: 0.42cqw; line-height: 1.3; }
+.locks i { display: grid; justify-items: center; font-style: normal; }
+.locks i::before { content: ''; width: 0.3cqw; height: 0.3cqw; border-radius: 50%; background: #b4b8c0; }
+.legend { font-size: max(9px, 1cqw); line-height: 1.05; overflow-wrap: anywhere; }
+.caption { font-size: max(8px, 0.85cqw); line-height: 1; color: var(--muted); }
+
+.choice, .mods, .codes, .palette { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.mods span { color: var(--muted); }
+/* The liquid of these groups goes between the shapes of the buttons and their names, which change colour once it covers them: see Pour. */
+.choice, .effects, .list { position: relative; isolation: isolate; }
+:is(.choice, .effects, .list) > :is(button, .button) { position: relative; isolation: auto; overflow: visible; background: none; }
+:is(.choice, .effects, .list) > :is(button, .button)::before { content: ''; position: absolute; inset: 0; z-index: -2; border-radius: var(--shape); background: var(--shade); transition: scale 0.25s var(--spring); }
+/* Only the grey shape shrinks under a click: a button that is scaled would carry its shape in front of the liquid. */
+:is(.choice, .effects, .list) > :is(button, .button):active { scale: none; }
+:is(.choice, .effects, .list) > :is(button, .button):active:not(:disabled, [data-lit])::before { scale: 0.96; }
+:is(.choice, .effects, .list) > :is(button, .button):hover:not(:disabled)::before { background: var(--shade-over); }
+.pour { overflow: visible; }
+:is(.choice, .effects, .list) > :is(button, .button) { transition-duration: 0.15s, 0.25s; }
+:is(.choice, .effects, .list) > [aria-pressed='true']:not([data-lit]) { color: var(--text); }
+:is(.choice, .effects, .list) > [data-lit], :is(.choice, .effects, .list) > [data-dip] small { color: var(--ink); }
+:is(.choice, .effects, .list) > button:not([data-dip]) small { color: var(--muted); }
+.picker { display: flex; flex-direction: column; gap: 12px; }
+.picker-bar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
+.picker-bar .basin { width: 240px; }
+.codes button { padding: 6px 10px; min-width: 38px; }
+.effects { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.effects button { text-align: left; padding: 6px 10px; }
+.themes { display: grid; gap: 10px; width: 100%; }
+.themes .choice { display: grid; grid-template-columns: repeat(3, 1fr); }
+.themes button { display: flex; align-items: center; gap: 11px; padding-inline: 13px; }
+/* Drop of the liquid of a theme, on its background. */
+.sample { flex: none; width: 14px; height: 14px; border-radius: 1px 50% 50%; rotate: 45deg; background: linear-gradient(to top right, var(--from), var(--to)); box-shadow: 0 0 0 3px var(--ground); }
+.slider { display: grid; grid-template-columns: minmax(130px, 220px) minmax(80px, 1fr) 76px; gap: 12px; align-items: center; }
+.slider label small { display: block; }
+.slider input[type='text'] { text-align: right; font-variant-numeric: tabular-nums; }
+/* A white bead sliding along a shape, full up to its centre: see useTube. */
+.range { --from: var(--liquid-a); --to: var(--liquid-b); position: relative; display: block; }
+.groove { position: absolute; inset: 6px 0; overflow: hidden; border-radius: 2px 2px 10px 10px; background: var(--shade); }
+.groove svg { display: block; width: 100%; height: 100%; }
+.range:hover .groove { background: var(--shade-over); }
+.range:has(:disabled) { opacity: 0.4; }
+.slider input[type='range'] { position: relative; display: block; appearance: none; width: 100%; height: 34px; margin: 0; cursor: grab;
+  /* Marks, like on a measuring cylinder. */
+  background: repeating-linear-gradient(to right, #59616d 0 1px, transparent 1px calc((100% - 1px) / 10)) 11px 100% / calc(100% - 22px) 4px no-repeat; }
+.slider input[type='range']:active { cursor: grabbing; }
+.slider input[type='range']:focus-visible { outline: none; }
+.slider input[type='range']::-webkit-slider-runnable-track { height: 12px; }
+.slider input[type='range']::-webkit-slider-thumb {
+  appearance: none; width: 22px; height: 22px; margin-top: -5px; border-radius: 50%; background: #fff;
+  box-shadow: 0 2px 5px rgb(0 0 0 / 0.45);
+  transition: box-shadow 0.18s, scale 0.25s var(--spring);
+}
+.slider input[type='range']:hover:not(:disabled)::-webkit-slider-thumb { scale: 1.08; box-shadow: 0 3px 7px rgb(0 0 0 / 0.45), 0 0 12px color-mix(in srgb, var(--tint) 45%, transparent); }
+.slider input[type='range']:active:not(:disabled)::-webkit-slider-thumb { scale: 0.94; box-shadow: 0 1px 2px rgb(0 0 0 / 0.45), 0 0 20px color-mix(in srgb, var(--tint) 75%, transparent); transition-duration: 0.08s; }
+.slider input[type='range']:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--accent); outline-offset: 2px; }
+.slider input[type='range']:disabled { cursor: default; }
+/* The value lights up while it is being changed. */
+.slider input[type='text'] { transition: color 0.18s; }
+.slider:has(input[type='range']:active:not(:disabled)) input[type='text'] { color: var(--liquid-a); }
+.unit { padding-left: 4px; color: var(--muted); }
+.switch { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.switch small { display: block; }
+.switch input { width: 38px; height: 20px; border-radius: 2px 2px 9px 9px; }
+.switch input::before { content: ''; position: absolute; z-index: 1; top: 4px; left: 3px; width: 13px; height: 13px; border-radius: 7px; background: var(--text); transition: translate 0.28s var(--spring), width 0.15s; }
+.switch input:checked::before { translate: 19px; }
+.switch input:indeterminate::before { translate: 9.5px; }
+.switch input:indeterminate::after { translate: 0 10px; }
+.switch:active input:enabled::before { width: 17px; }
+.switch:active input:checked:enabled::before { translate: 15px; }
+.switch input[type='checkbox']:disabled { opacity: 0.45; }
+.switch:has(:disabled) { cursor: default; }
+/* Small glasses of dye, half full. The chosen one is full. */
+.palette > .liquid { width: 30px; height: 32px; min-height: 0; padding: 0; border-radius: 3px 3px 14px 14px; }
+.palette > button .liquid-view { fill: var(--dye); }
+.palette > .rainbow .liquid-view { fill: url(#dye-rainbow); }
+.palette > button:hover { scale: 1.12; }
+.leds { display: grid; gap: 4px; }
+.leds button { padding: 0; min-height: 40px; border-radius: var(--shape); }
+/* As high as with its button, which the rainbow does not have. */
+.palette { min-height: 35px; }
+/* The two edges of the keyboard, in the proportions of the real one. */
+.sides { --unlit: #c4c8d3; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 36px; }
+.side { position: relative; aspect-ratio: 1245 / 460; margin: 10px 0 14px; }
+.side-view path { stroke-width: 2.2; }
+.side-view { position: absolute; inset: 0; pointer-events: none; }
+.mirrored { transform: scaleX(-1); }
+.side-view svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.side-white { fill: #d9d9e0; stroke: #f6f6f8; }
+.side-grey { fill: #1d222b; stroke: #4d5562; }
+.side-blue { fill: #3d5473; stroke: #6c86aa; }
+.side-knob { fill: #1b1d21; stroke: #555b66; }
+.side-view .side-ridges { stroke: #3b3f47; stroke-width: 3; }
+.side-stand { fill: #8d919c; }
+.side-plate { fill: #f4f4f7; }
+.side-case { fill: #0b0d13; stroke: #3d424b; }
+/* Light falling on the desk. */
+.side-ground { position: absolute; left: 3%; top: 87%; width: 94%; height: 15%; background: var(--strip); filter: blur(18px); opacity: 0.5; }
+/* White foot under the case. The line of light colours it, less and less towards the desk. */
+.side-foot { position: absolute; inset: 0; background: var(--unlit); }
+.side-foot div, .side-shine, .side-shine div, .side-line { position: absolute; inset: 0; }
+.side-tint, .side-halo div, .side-shine div { background: var(--strip); }
+/* Brighter than the light it gives. */
+.side-line { background: linear-gradient(rgb(255 255 255 / 0.5) 0 0), var(--strip); }
+.side-tint { opacity: 0.6; }
+.side-halo { filter: blur(9px); opacity: 0.75; }
+/* Reflection on the lower edge of the case. */
+.side-shine { filter: blur(7px); opacity: 0.55; }
+/* The line is too thin to aim at: each LED is clicked over the whole height of the foot. */
+.side-leds { position: absolute; left: 7.63%; top: 45.5%; width: 84.34%; height: 43%; display: flex; }
+.mirrored + .side-leds { left: 8.03%; }
+.side-leds button { flex: 1; min-width: 0; min-height: 0; padding: 0; background: none; border: 0; outline: none; }
+/* The LED under the pointer: its piece of the line, larger, in its colour between a white and a black edge. */
+.side-view .side-mark path { fill: none; stroke: #0b0d13; stroke-width: 40; stroke-linecap: round; stroke-linejoin: round; }
+.side-view .side-mark path:nth-child(2) { stroke: #fff; stroke-width: 31; }
+.side-view .side-mark path:nth-child(3) { stroke-width: 17; }
+.side-ends { display: flex; justify-content: space-between; color: var(--muted); }
+details { width: 100%; }
+summary { position: relative; isolation: isolate; overflow: hidden; padding: 2px 0 5px; border-radius: 1px 1px 4px 4px; display: flex; align-items: center; gap: 8px; width: fit-content; cursor: pointer; color: var(--muted); }
+summary::before { content: ''; width: 12px; height: 8px; background: currentColor; mask: var(--chevron); rotate: -90deg; transition: rotate 0.3s; }
+[open] > summary::before { rotate: 0deg; }
+summary:hover { color: var(--text); }
+details .slider { margin-top: 10px; }
+/* Games that forbid an advanced function. */
+.rules { display: grid; gap: 6px; margin: 14px 0 12px; padding: 0; list-style: none; }
+.rules li { display: grid; grid-template-columns: 84px 1fr auto; gap: 4px 16px; align-items: center; padding: 10px 16px; border-radius: var(--shape); background: var(--bg); color: var(--muted); }
+.rules b { display: block; color: var(--text); font-weight: 600; }
+.rules a { color: var(--muted); white-space: nowrap; }
+.rules a:hover { color: var(--text); }
+.status { display: flex; align-items: center; gap: 8px; color: var(--text); }
+.status::before { content: ''; width: 10px; height: 10px; border-radius: 2px 2px 5px 5px; background: var(--rim); }
+.status.banned::before { background: var(--warn); }
+.status.risk::before { background: linear-gradient(to top, var(--warn) 50%, var(--rim) 50%); }
+.status.allowed::before { background: linear-gradient(135deg, var(--liquid-a), var(--liquid-b)); }
+
+/* Lessons on the advanced functions: see demo.tsx. */
+.demo { display: flex; flex-wrap: wrap; gap: 20px 44px; align-items: center; width: 100%; }
+details .demo { margin-top: 14px; }
+.stage { display: grid; justify-items: center; gap: 18px; min-width: 320px; padding: 22px 24px 18px; border-radius: var(--corner); background: var(--bg); }
+.tubes { display: flex; gap: 70px; }
+.press { position: relative; display: grid; justify-items: center; gap: 16px; }
+.stamp { display: grid; place-items: center; width: 40px; height: 38px; padding-bottom: 4px; border-radius: 7px; background: var(--face); box-shadow: inset 0 -5px var(--skirt); color: var(--text); font-weight: 600; }
+/* With marks, like a measuring cylinder. */
+.gauge-tube { position: relative; isolation: isolate; overflow: hidden; width: 46px; height: 120px; border-radius: 3px 3px 23px 23px; background: repeating-linear-gradient(to top, #59616d 0 1px, transparent 1px calc(120px / var(--ticks, 6.8))) 0 100% / 8px 100% no-repeat, #2d323a; }
+.mark { position: absolute; left: calc(50% + 23px); width: 34px; padding-left: 8px; border-bottom: 1px solid var(--rim); color: var(--muted); font-size: 11px; line-height: 14px; text-align: right; font-variant-numeric: tabular-nums; }
+/* Part of the travel that does not count. Never too thin to be seen. */
+.zone { min-height: 9px; position: absolute; z-index: 1; left: 0; right: 0; background: repeating-linear-gradient(135deg, rgb(11 13 19 / 0.75) 0 4px, rgb(11 13 19 / 0.4) 4px 8px); }
+.outputs { display: flex; gap: 8px; }
+.output { position: relative; isolation: isolate; overflow: hidden; min-width: 70px; padding: 7px 12px 5px; border-radius: var(--shape); background: var(--shade); color: var(--muted); text-align: center; white-space: nowrap; transition: color 0.2s; }
+.output.on { color: var(--ink); }
+.lesson { flex: 1 1 280px; display: grid; gap: 16px; }
+.lesson ol { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.lesson li { position: relative; padding-left: 22px; color: var(--muted); transition: color 0.25s; }
+.lesson li::before { content: ''; position: absolute; left: 0; top: 5px; width: 10px; height: 10px; border-radius: 2px 2px 5px 5px; background: linear-gradient(135deg, var(--liquid-a), var(--liquid-b)) 0 100% / 100% 0 no-repeat #2d323a; transition: background-size 0.3s var(--ease); }
+.lesson li.now { color: var(--text); }
+.lesson li.now::before { background-size: 100% 100%; }
+/* Lesson on the layers: the keys, then the layers one above the other. */
+.guide { display: grid; gap: 18px; width: 100%; }
+.layers-view { display: flex; align-items: center; gap: 36px; }
+.layers-view .tubes { gap: 28px; }
+.layers { display: grid; gap: 6px; }
+.layer { display: grid; min-width: 130px; padding: 10px 16px 8px; text-align: left; }
+.layer small { color: inherit; opacity: 0.75; }
+.layer.clear { opacity: 0.45; }
+.rules.meanings { margin: 0; }
+.rules.meanings li { grid-template-columns: 130px 1fr; }
+section.live { flex-direction: row; align-items: center; min-height: 76px; }
+.big { font-size: 26px; font-variant-numeric: tabular-nums; }
+.big small { font-size: 14px; }
+.slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.slots > div { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.slot { width: 100%; text-align: left; font-weight: 600; }
+.slot small { display: block; font-weight: 400; }
+.check { display: flex; gap: 8px; }
+.field { display: grid; gap: 6px; }
+.split { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 16px; align-items: start; }
+.split.wide { grid-template-columns: 230px minmax(0, 1fr); }
+.columns { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.stack { display: grid; gap: 16px; }
+.list { display: grid; gap: 4px; }
+.list button { text-align: left; display: flex; align-items: center; }
+.list button small { margin-left: auto; }
+/* Each profile is a button. Its pen, and the field that renames it, lie over it in the same cell. */
+.profiles { width: 100%; }
+.profiles > * { grid-column: 1; }
+.profiles > button { gap: 10px; min-height: 46px; padding: 6px 54px 4px 12px; font-weight: 600; }
+.profiles > button > span:not(.reagent) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profiles .reagent { display: flex; }
+.profiles > [data-lit] .vial .outline { stroke: var(--ink); }
+.profiles > [data-lit] .vial .liquid { fill: hsl(var(--hue) 60% 42%); }
+.pen { z-index: 1; place-self: center end; margin-right: 8px; }
+.pen button { background: none; color: var(--muted); }
+.pen button:hover { color: var(--text); }
+[data-lit] + .pen button { color: var(--ink); }
+.renaming { z-index: 2; display: flex; align-items: center; gap: 20px; padding: 0 8px 0 12px; border-radius: var(--shape); background: var(--panel); }
+.actions-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.actions-list li { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.actions-list li > button:first-child { width: 104px; }
+button:has(> .sign) { width: 34px; padding: 0 10px; }
+.actions-list li > button:nth-child(2) { min-width: 120px; }
+.actions-list .picker { width: 100%; padding: 12px 0; }
+.rows { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 2px; }
+.rows li { position: relative; display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 6px 10px; margin-inline: -10px; border-radius: var(--shape); }
+.rows li + li:not(.current, .current + li)::before { content: ''; position: absolute; inset: -1px 10px auto; height: 1px; background: var(--line); }
+.rows li.current { isolation: isolate; }
+.rows li.current select { background: var(--shade-over); }
+.rows li.current::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(to right, var(--liquid-a), var(--liquid-b)); mask: var(--shade); opacity: 0.2; }
+.saved { flex-wrap: wrap; row-gap: 2px; }
+.details { width: 100%; display: flex; align-items: baseline; gap: 14px; }
+.details small { margin-right: auto; }
+.unreadable p { margin: 0 0 4px; }
+.unreadable small { display: block; overflow-wrap: anywhere; user-select: text; }
+/* A name reads as plain text until the pointer or the keyboard reaches it. */
+.name { flex: 1; min-width: 0; display: flex; gap: 8px; }
+.name .basin { flex: 1; margin-left: -10px; }
+.name input { font-weight: 600; text-overflow: ellipsis; }
+.name .basin:not(:hover, :focus-within) { background: none; }
+.name .basin:not(:hover, :focus-within) svg { opacity: 0; }
+.badge { padding: 1px 4px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.badge.on { color: var(--good); }
+.empty { position: relative; isolation: isolate; overflow: hidden; width: 100%; background: var(--bg); border-radius: var(--shape); padding: 18px; color: var(--muted); text-align: center; }
+.game { flex: 1; min-width: 0; display: grid; }
+.game > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.games .rows select { width: 176px; }
+.pair { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end; }
+.program-picker { width: 100%; display: grid; gap: 12px; justify-items: start; padding: 14px; border-radius: var(--corner); background: var(--bg); animation: settle 0.2s var(--ease); }
+.program-picker .toolbar { width: 100%; gap: 14px; }
+.program-picker h3 { margin-right: auto; }
+.offers { display: grid; gap: 4px; width: 100%; max-height: 260px; overflow-y: auto; }
+.offers button { display: flex; gap: 12px; align-items: center; text-align: left; }
+.offers small { margin-left: auto; }
+.offers p { padding: 8px 0; }
+.field select { min-width: 190px; }
+.pair .field select { width: 100%; min-width: 0; }
+select[aria-invalid='true'] { box-shadow: inset 0 -2px var(--warn); }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 20px; margin: 0; }
+dt { color: var(--muted); }
+dd { margin: 0; }
+
+.welcome { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: 18px; max-width: 720px; margin: auto; padding: 24px; }
+.silhouette { position: relative; aspect-ratio: 19.5 / 6.5; margin-bottom: 22px; }
+.silhouette i { position: absolute; padding: 2px; }
+.silhouette i::before, .silhouette i::after { content: ''; position: absolute; inset: 2px; border-radius: 4px; background: var(--face); box-shadow: inset 0 -3px 0 var(--skirt); }
+.silhouette .iso { clip-path: polygon(0 0, 100% 0, 100% 100%, 17% 100%, 17% 50%, 0 50%); }
+.silhouette i::after { background: hsl(calc(var(--glow) + var(--x) * var(--glow-span)) var(--glow-tone) 62%); box-shadow: 0 0 18px hsl(calc(var(--glow) + var(--x) * var(--glow-span)) var(--glow-tone) 55% / 0.55); opacity: 0; transition: opacity 0.35s; animation: swell 5s ease-in-out calc((var(--x) + var(--y) * 0.35) * 2.6s - 5s) infinite; }
+.silhouette.reading i::after { animation: none; }
+.silhouette.reading i.lit::after { opacity: 1; transition-delay: calc(var(--x) * 0.25s); }
+@keyframes drift { to { background-position-x: 92px, 0, 92px; } }
+@keyframes drift-mask { to { mask-position: 92px 0, 0 var(--solid, 5.5px), 92px 0; } }
+@keyframes swell { 0%, 55%, 100% { opacity: 0; } 25% { opacity: 0.8; } }
+.welcome .wordmark { width: 208px; margin-bottom: -10px; }
+.title { align-self: flex-start; display: flex; align-items: flex-end; gap: 16px; }
+.glass { display: block; flex: none; overflow: visible; }
+.glass .outline { fill: none; stroke: var(--text); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.level { transform: translateY(var(--y)); transition: transform 0.6s var(--ease); }
+.liquid { fill: var(--liquid-a); }
+.flask { width: 62px; transition: rotate 0.5s var(--spring); transform-origin: 50% 80%; filter: drop-shadow(0 0 16px color-mix(in srgb, color-mix(in srgb, var(--liquid-a), var(--liquid-b)) 30%, transparent)); }
+.flask .edge { fill: #ffffff; stroke: none; }
+.shine { fill: none; stroke: rgb(255 255 255 / 0.7); stroke-width: 2; stroke-linecap: round; }
+.brand .flask { width: 48px; filter: drop-shadow(0 0 9px color-mix(in srgb, color-mix(in srgb, var(--liquid-a), var(--liquid-b)) 30%, transparent)); }
+.potion:hover .flask { rotate: -12deg; }
+.brand .bubble { --rise: -27px; }
+.bubble { fill: rgb(255 255 255 / 0.75); animation: rise 3.4s ease-in infinite backwards; }
+/* Moved on by the Brand component. */
+.brand .bubble { animation-play-state: paused; }
+/* Hidden game: each click tilts the flask, until it falls on the name. The pointer does not give it away. */
+.potion { position: relative; }
+.vessel { position: relative; z-index: 1; flex: none; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; cursor: default; transform: rotate(var(--lean)); transition: transform 0.7s var(--tip); }
+.potion .vessel:active { scale: 1; }
+.potion { --tip: linear(0, 0.35 8%, 1.05 20%, 1.32 30%, 1.2 40%, 0.9 52%, 0.88 60%, 1.04 74%, 1.03 82%, 0.99 92%, 1); }
+/* The liquid stays level in the flask, and swings a little after it. */
+.upright { transform-origin: 24px 36px; transform: rotate(calc(var(--lean) * -1)); transition: transform 0.95s var(--tip); }
+.falling .vessel, .falling .upright { transition: transform var(--fall-time) cubic-bezier(0.6, 0, 0.9, 0.5); }
+.leaning:hover .flask { rotate: 0deg; }
+.broken .vessel, .broken .upright { transition: none; }
+.broken .flask { animation: refill 0.6s var(--flask-back) var(--ease) backwards; }
+.broken .wordmark { opacity: 0; }
+@keyframes refill { from { opacity: 0; transform: translateY(6px) scale(0.9); } }
+.spill { position: absolute; left: calc(var(--around) * -1); top: calc(var(--around) * -1); width: calc(100% + 2 * var(--around)); height: calc(100% + 2 * var(--around)); pointer-events: none; }
+@keyframes rise { from { transform: translateY(4px); opacity: 0; } 25% { opacity: 1; } 70%, to { transform: translateY(var(--rise, -16px)); opacity: 0; } }
+.vial { width: 24px; }
+.vial .outline, .tube .outline { stroke: var(--muted); }
+.vial .outline { stroke-width: 3.4; }
+/* The liquid sways while the level changes. */
+.vial .liquid { fill: hsl(var(--hue) 85% 78%); transform: translateX(-24px); transition: transform 1.4s ease-out; }
+.full .liquid { transform: none; }
+.reagent .level { transition-duration: 0.9s; }
+.dye .vial { width: 19px; }
+.dye .outline { stroke: var(--text); }
+.dye .liquid { fill: var(--dye); transition: fill 0.2s; }
+.tube { width: 9px; margin-right: 10px; }
+.tube .outline { stroke-width: 1.6; }
+.tube .bubble { --rise: -17px; animation-duration: 1.4s; }
+button[data-lit] .tube .outline { stroke: var(--ink); }
+button[data-lit] .tube .liquid { fill: rgb(12 20 32 / 0.6); }
+.welcome p { font-size: 16px; max-width: 560px; }
+.foot { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
+/* The padding leaves room for the shadows, which the scrolling would cut. */
+.toasts { position: fixed; right: 0; bottom: 0; z-index: 5; display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 10px; max-height: 100vh; padding: 24px; overflow: hidden auto; pointer-events: none; }
+.toasts:empty { display: none; }
+.loading, .toast { flex: none; pointer-events: auto; background: var(--pop); border-radius: var(--corner); box-shadow: 0 14px 22px rgb(0 0 0 / 0.5); padding: 12px 16px; display: flex; gap: 12px; align-items: center; max-width: 440px; }
+.loading, .toast { animation: arrive 0.3s var(--ease); }
+/* Full of liquid at first, which runs out and leaves a little at the bottom: see feedback.tsx. */
+/* A page being read, or that could not be. */
+.reading, .unread { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; color: var(--muted); }
+main:not(.still) > .reading { animation: appear 0.2s 0.25s backwards; }
+.missing p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.toast { position: relative; isolation: isolate; overflow: clip; transition: color 0.25s; }
+.toast > a { flex: none; color: inherit; }
+.toast > button { flex: none; margin-left: auto; background: var(--over); }
+.toast[data-soaked] { color: var(--ink); }
+.toast.done::before { content: ''; flex: none; width: 24px; height: 24px; margin-block: -3px; border-radius: 50%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230c1420' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center / 18px no-repeat, linear-gradient(135deg, var(--liquid-a), var(--liquid-b)); animation: bead 0.35s 0.75s var(--spring) backwards, tick 0.3s 0.9s var(--spring) backwards; }
+.loading { animation-delay: 0.25s; animation-fill-mode: backwards; }
+.loading.now { animation-delay: 0s; }
+.gauge { position: relative; isolation: isolate; flex: none; width: 150px; height: 16px; overflow: hidden; border-radius: 2px 2px 8px 8px; background: var(--shade-over); }
+.passing .liquid-view { mask: linear-gradient(to right, transparent, #000 35% 65%, transparent); animation: pour 1.4s linear infinite; }
+@keyframes pour { from { translate: -100%; } to { translate: 100%; } }
+@keyframes arrive { from { opacity: 0; transform: translateY(14px); } }
+@keyframes bead { from { scale: 0; } }
+@keyframes tick { from { background-size: 0, auto; } }
+/* Only the panel changes from one page to the next: the keyboard stays in place. */
+.shell { animation: appear 0.3s; }
+main:not(.still) > section, main:not(.still) > .split, main:not(.still) > .stack { animation: settle 0.24s var(--ease); }
+@keyframes appear { from { opacity: 0; } }
+@keyframes settle { from { opacity: 0; transform: translateY(8px); } }
+.recording::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: var(--bad); animation: pulse 1.1s ease-in-out infinite alternate; }
+@keyframes pulse { to { opacity: 0.25; } }
+/* When the page itself has failed: nothing else is on screen. */
+.crash { display: grid; justify-items: start; gap: 14px; max-width: 560px; margin: 20vh auto; padding: 0 24px; }
+.crash small { color: var(--muted); overflow-wrap: anywhere; }
+.crash button { padding: 8px 16px; color: var(--text); background: var(--panel); border: 1px solid var(--muted); border-radius: var(--corner); }
+dialog { background: var(--panel); color: var(--text); border: 0; box-shadow: 0 20px 50px rgb(0 0 0 / 0.6); border-radius: var(--corner); padding: 24px; max-width: 460px; }
+dialog[open] { display: grid; gap: 14px; }
+dialog[open] { animation: pop 0.22s var(--ease); }
+dialog::backdrop { background: rgb(0 0 0 / 0.6); animation: appear 0.2s; }
+@keyframes pop { from { opacity: 0; transform: scale(0.95); } }
+dialog .actions { justify-content: flex-end; }
+/* Two answers and the way out, on one line. */
+dialog.wide { max-width: 560px; }
+@media (max-width: 1150px) { .two, .columns { grid-template-columns: 1fr; } }
+/* The bar needs about 1205px in French, and more with a wider font. */
+@media (max-width: 1240px) {
+  .bar { gap: 10px; padding-inline: 20px; }
+  .brand { gap: 8px; }
+  .brand .flask { width: 42px; }
+  .brand .wordmark { width: 98px; margin-top: 12px; }
+  nav button { padding-inline: 6px; }
+  .divider { margin-inline: 0; }
+  .active-profile select { width: 120px; }
+}
+@media (max-width: 1100px) {
+  .bar { gap: 8px; padding-inline: 16px; }
+  nav button { padding-inline: 4px; }
+}
+/* Reduced movement: see calm.ts. */
+[data-calm] *, [data-calm] *::before, [data-calm] *::after, [data-calm] *::backdrop,
+[data-calm] select::picker(select), [data-calm] select::picker-icon, [data-calm] input::-webkit-slider-thumb { animation: none !important; transition: none !important; }

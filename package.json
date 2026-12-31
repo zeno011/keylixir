@@ -1,0 +1,81 @@
+{
+  "name": "keylixir",
+  "productName": "Keylixir",
+  "version": "1.0.0",
+  "description": "Desktop app to set up the KEYZ ELITE 400 HE keyboard",
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "start": "npm run build && electron .",
+    "typecheck": "tsc --noEmit && tsc -p electron",
+    "lint": "oxlint --deny-warnings",
+    "test": "vitest run",
+    "test:e2e": "npm run build && playwright test",
+    "check": "npm run lint && npm test && npm run test:e2e",
+    "dist": "npm run build && node -e \"fs.rmSync('release', { recursive: true, force: true, maxRetries: 5 })\" && electron-builder --win && node scripts/checksum.mjs",
+    "screenshots": "npm run build && node scripts/screenshots.mjs"
+  },
+  "dependencies": {
+    "koffi": "3.5.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/w3c-web-hid": "^1.0.7",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "oxlint": "^1.98.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "tar@^7.5.4": "^8.2.0",
+    "minimatch@9 || 10": "^11.0.22",
+    "semver@~7.7.3": "^7.8.6"
+  },
+  "build": {
+    "appId": "app.keylixir",
+    "publish": null,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "electron/**",
+      "!electron/tsconfig.json",
+      "package.json"
+    ],
+    "extraFiles": [
+      {
+        "from": "LICENSE",
+        "to": "LICENSE.txt"
+      },
+      {
+        "from": "dist/licenses.md",
+        "to": "LICENSES.interface.md"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "artifactName": "Keylixir-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}

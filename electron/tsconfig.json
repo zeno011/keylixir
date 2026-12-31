@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    "target": "ES2024", "lib": ["ES2024", "DOM"], "module": "node20", "moduleResolution": "node16", "resolveJsonModule": true,
+    "allowJs": true, "checkJs": true, "strict": true, "noUnusedLocals": true, "noEmit": true, "skipLibCheck": true, "types": ["node"]
+  },
+  "include": ["*.cjs"]
+}

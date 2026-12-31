@@ -1,0 +1,36 @@
+name: Checks
+
+# Started by hand (Actions > Checks > Run workflow), and by release.yml:
+# on a private repository, every run uses the minutes of the GitHub plan.
+# The window tests are not here: on the machines of GitHub, clicks stay blocked for a reason not found.
+# They run on a Windows PC, see "Release a version" in CONTRIBUTING.md.
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    strategy:
+      # A failure on one system does not hide the result of the other.
+      fail-fast: false
+      matrix:
+        # The list of running programs comes from a native library that only works on Windows.
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    # A run that hangs must not use up the minutes: the limit of GitHub is 6 hours.
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx install-electron
+      - run: npm run lint
+      # Also checks the types.
+      - run: npm run build
+      - run: npm test

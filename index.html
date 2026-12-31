@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Keylixir</title>
+    <link rel="icon" href="./icon.svg" />
+  </head>
+  <body>
+    <!-- Replaced as soon as the page starts. Shown only if it does not. -->
+    <div id="root">
+      <style>
+        #late { max-width: 560px; margin: 20vh auto; padding: 0 24px; color: #e8eaee; font: 16px/1.5 "Segoe UI", sans-serif; visibility: hidden; animation: late 0s 10s forwards; }
+        @keyframes late { to { visibility: visible; } }
+      </style>
+      <div id="late">
+        <p lang="fr">Keylixir n’a pas pu démarrer. Fermez l’application, puis installez-la de nouveau. Vos profils enregistrés sont conservés.</p>
+        <p>Keylixir could not start. Close the app, then install it again. Your saved profiles are kept.</p>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
