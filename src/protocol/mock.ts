@@ -28,6 +28,11 @@ export const LAYOUT: Unit[][] = [
 
 /** Like the real one, it ignores what comes right after a profile change. */
 const DEAF = 15
+/** Time before it leaves Mac mode by itself, and time it takes to erase everything, in ms, like the real one. */
+const MAC_FOR = 50
+const RESET_TIME = 325
+/** What a factory reset leaves as it was. */
+const SPARED = /:(rate|sleep|shake)$/
 
 export class MockKeyboard implements HidPort {
   productName = 'KEYZ ELITE 400 HE (demo)'
@@ -36,6 +41,8 @@ export class MockKeyboard implements HidPort {
   sent: Uint8Array[] = []
   /** Makes the colours vary, like the real keyboard. A sample animation, the same for every effect. */
   animate = false
+  /** Stays in Mac mode, for the tests: this firmware does not, another one might. */
+  keepsMac = false
   /** Keys held down, for the tests. */
   held: { row: number; col: number }[] = []
   /** Rows whose travel has just been read, by the live display: only there does it pretend that keys are pressed. */
@@ -75,8 +82,20 @@ export class MockKeyboard implements HidPort {
     const q = new Uint8Array(data as ArrayBuffer).slice()
     this.sent.push(q)
     if (performance.now() < this.deafUntil) return
+    if (q[0] === 2 && q[1] === 1) {
+      setTimeout(() => this.erase(q), RESET_TIME)
+      return
+    }
     const reply = this.reply(q)
     if (reply) queueMicrotask(() => this.emit(...reply))
+  }
+
+  /** The answer only comes once everything is erased, after an unrequested gamepad state. */
+  private erase(q: Uint8Array) {
+    for (const key of this.store.keys()) if (!SPARED.test(key)) this.store.delete(key)
+    this.profile = 0
+    this.emit(16, 1, 3, 0)
+    this.emit(...q)
   }
 
   private get(key: string, fallback: number[]) { return this.store.get(`${this.profile}:${key}`) ?? fallback }
@@ -118,7 +137,13 @@ export class MockKeyboard implements HidPort {
       }
       case 4: {
         if (sub === 1) return [...head, a, b, ...this.get(`perf:${a}:${b}`, [0, ...le([1200, 1200, 600, 300, 300, 100, 100]), 0, 1, ...le([0, 3400, 0])])]
-        if (sub === 2) { this.put(`perf:${a}:${b}`, rest(4)); return Array.from(q) }
+        if (sub === 2) {
+          const perf = rest(4)
+          // The release point is not kept: the keyboard takes the actuation point.
+          perf.splice(3, 2, perf[1], perf[2])
+          this.put(`perf:${a}:${b}`, perf)
+          return Array.from(q)
+        }
         if (sub === 3) {
           if (a === 1) this.displayed.add(b)
           const pretends = a !== 3 || this.displayed.delete(b)
@@ -183,7 +208,6 @@ export class MockKeyboard implements HidPort {
     const [cmd, sub, op, v] = q
     const head = [cmd, sub, op]
     switch (sub) {
-      case 1: this.store.clear(); return Array.from(q)
       case 3:
         if (op === 0) return [...head, 4]
         if (op === 1) return [...head, this.profile]
@@ -196,7 +220,10 @@ export class MockKeyboard implements HidPort {
         this.store.set(`name:${v}`, Array.from(q.slice(4, 36)))
         return Array.from(q)
       case 4:
-        if (op === 2) this.system = v
+        if (op === 2) {
+          this.system = v
+          if (v && !this.keepsMac) setTimeout(() => { this.system = 0 }, MAC_FOR)
+        }
         return [...head, this.system]
       case 5:
         if (op === 0) return [...head, 7, 0, 1, 2, 3, 4, 5, 6]
@@ -208,7 +235,7 @@ export class MockKeyboard implements HidPort {
         return Array.from(q)
       case 8: return [...head, 2, 0, 21, ROWS, COLS, 1, 11, 1, 30]
       case 10: case 11: return [...head, 0]
-      case 12: return [...head, 5]
+      case 12: return [...head, 10]
       case 13:
         if (op === 0) this.put('sleep', [v, q[4]])
         return [...head, ...this.get('sleep', [10, 0])]

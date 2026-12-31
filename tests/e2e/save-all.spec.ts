@@ -43,6 +43,27 @@ test('a factory reset can save the profiles first, and then erases', async ({ ap
   await expect(saved(app)).toHaveCount(4)
 })
 
+test('a factory reset goes back to the first profile', async ({ app }) => {
+  const { page } = app
+  await plugWhole(app, FIRMWARE)
+  await app.activeProfile().selectOption('2')
+  await expect(app.activeProfile()).toBeEnabled()
+  await app.open('Settings')
+  await page.getByRole('button', { name: 'Restore factory settings' }).click()
+  await answer(app, 'Erase without saving')
+  await expect(page.getByText('Keyboard reset. Calibrate its keys again.')).toBeVisible()
+  await expect(app.activeProfile()).toHaveValue('0')
+})
+
+test('Mac mode is refused when the keyboard leaves it by itself', async ({ app }) => {
+  const { page } = app
+  await plugWhole(app, FIRMWARE)
+  await app.open('Settings')
+  await page.getByRole('button', { name: 'Mac', exact: true }).click()
+  await expect(page.getByText('The keyboard refused this mode')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Windows', exact: true })).toHaveAttribute('aria-pressed', 'true')
+})
+
 test('a profile that cannot be saved is named, the others are saved, and nothing is erased', async ({ app }) => {
   const { page } = app
   await plugWhole(app, FIRMWARE)
