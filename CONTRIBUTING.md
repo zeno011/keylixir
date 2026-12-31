@@ -23,7 +23,7 @@ npx install-electron   # only if the Electron binary is missing
 | `npm run screenshots` | Takes the pictures of the documentation again. For the French ones: `npm run screenshots -- docs/images/fr fr` |
 | `npm run dist` | Builds the installer in `release/`, with its SHA-256. Publishes nothing |
 
-GitHub can run them too, on Ubuntu and Windows, except the end-to-end tests: on its machines, the clicks of these tests stay blocked. They are only proven by `npm run check` on a Windows PC, which is required before a release. The checks of GitHub are started by hand: Actions > Checks > Run workflow. On a private repository they use the minutes of the GitHub plan.
+GitHub runs them on every pull request, on Ubuntu and Windows, except the end-to-end tests: on its machines, the clicks of these tests stay blocked. They are only proven by `npm run check` on a Windows PC, which is required before a release. The checks of GitHub can also be started by hand: Actions > Checks > Run workflow.
 
 A test about a movement does not wait for it: it moves the clock itself, with the fake timers of vitest or `page.clock` of Playwright. A fake keyboard that restarts, stays silent or changes identity is in `tests/e2e/keyboard.ts`.
 
