@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { LitBoard } from '../board/backlight'
 import { advancedMark } from '../board/board'
-import { LayerDemo } from '../lesson/demo'
+import { LayerDemo, Meanings } from '../lesson/demo'
 import type { Entry } from '../history'
 import { useText } from '../i18n'
 import { Button, Fold } from '../liquid'
 import { LAYERS, keyId, type Key } from '../protocol/keyboard'
-import { describe, isLayerKey, label } from '../protocol/keycodes'
+import { FACTORY_RESET, acting, describe, isLayerKey, isMissingMacro, label, offered } from '../protocol/keycodes'
 import { useStore } from '../state'
 import { Choice, KeyPicker } from '../ui/ui'
 import type { Selection } from './Keys'
@@ -27,6 +27,7 @@ export function Keymap({ selected, setSelected, openAdvanced }: Selection & { op
 
   const assign = async (k: Key, code: number) => {
     if (k.advanced.kind !== 'none' && !(await confirm(m.map.advancedTitle, m.map.advancedBody, m.map.advancedAction))) return
+    if (code === FACTORY_RESET && !(await confirm(m.map.resetTitle, m.map.resetBody, m.map.resetAction))) return
     // A layer key must stay transparent above its layer, otherwise the layer is never released.
     const clears = isLayerKey(code)
     if (clears) {
@@ -50,7 +51,7 @@ export function Keymap({ selected, setSelected, openAdvanced }: Selection & { op
       }
     }, m.map.changed(label(code)))
   }
-  const shown = (k: Key) => (k.codes[layer] === 1 && layer ? k.codes[0] : k.codes[layer])
+  const shown = (k: Key) => acting(k.codes, layer)
   const restore = async () => {
     const system = settings.system === 'MAC' ? 'Mac' : 'Windows'
     if (!(await confirm(m.map.restoreTitle, m.map.restoreBody(system), m.map.restoreAction))) return
@@ -85,7 +86,9 @@ export function Keymap({ selected, setSelected, openAdvanced }: Selection & { op
                 <Button onClick={openAdvanced}>{key.advanced.kind === 'unknown' ? m.map.seeForeign : m.map.editAdvanced(key.advanced.kind.toUpperCase())}</Button>
               </div>
             )}
-            <KeyPicker value={key.codes[layer]} onPick={(c) => assign(key, c)} gamepad={gamepad} layers={<Fold name={m.map.guide}><LayerDemo /></Fold>} />
+            {isMissingMacro(key.codes[layer], settings.macros) && <p>{m.map.missingMacro(settings.macros)}</p>}
+            <KeyPicker value={key.codes[layer]} onPick={(c) => assign(key, c)} groups={offered({ layer, macros: settings.macros, gamepad })}
+              layers={<><Meanings main={!layer} /><Fold name={m.map.guide}><LayerDemo /></Fold></>} />
           </>
         ) : (
           <>
@@ -93,7 +96,7 @@ export function Keymap({ selected, setSelected, openAdvanced }: Selection & { op
               <span>{m.map.hint}</span>
               <Button onClick={restore}>{m.map.restore}</Button>
             </div>
-            <Fold name={m.map.guide}><LayerDemo /></Fold>
+            <Fold name={m.map.guide}><LayerDemo /><Meanings /></Fold>
           </>
         )}
       </section>

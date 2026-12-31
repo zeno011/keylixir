@@ -179,7 +179,7 @@ export function Advanced({ selected, setSelected }: Selection) {
               <Choice label={m.adv.priority} value={draft.priority} onChange={(priority) => setDraft({ ...draft, priority })}
                 options={m.adv.priorities.map((name, value) => ({ value, name }))} />
             )}
-            <KeyPicker basicOnly value={codes[slot]} onPick={(code) => setCode(slot, code)} />
+            <KeyPicker value={codes[slot]} onPick={(code) => setCode(slot, code)} />
             <div className="actions">
               <Button className="primary" disabled={!!issue} onClick={() => save(draft)}>{m.common.save}</Button>
               {existing && <Button onClick={remove}>{m.adv.remove}</Button>}

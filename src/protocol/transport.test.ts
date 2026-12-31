@@ -192,6 +192,25 @@ describe('transport', () => {
     await expect(kb.macros()).rejects.toThrow('did not answer command 2-14')
   })
 
+  it('knows how many macros a key can be given, also when the keyboard does not say it', async () => {
+    const { port, kb } = await demo()
+    expect((await kb.settings()).macros).toBe(4)
+    port.sent = []
+    expect((await kb.macros()).macros).toHaveLength(4)
+    const answer = async (count?: number) => {
+      const send = port.sendReport.bind(port)
+      port.sendReport = async (id, data) => {
+        const q = new Uint8Array(data as ArrayBuffer)
+        if (q[0] !== 2 || q[1] !== 14) await send(id, data)
+        else if (count !== undefined) queueMicrotask(() => port.emit(2, 14, 0, count, 112))
+      }
+      const { macros } = await kb.settings()
+      port.sendReport = send
+      return macros
+    }
+    expect([await answer(2), await answer(0), await answer()]).toEqual([2, 4, 4])
+  })
+
   it('asks a profile name again when Fn leaves it without an answer', async () => {
     const { port, kb } = await demo()
     const names = ['One', 'Two', 'Three', 'Four']

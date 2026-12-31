@@ -84,6 +84,8 @@ export const fr: Messages = {
     layer: 'Couche', main: 'Principale', changed: (name) => `Touche changée : ${name}`,
     advancedTitle: 'Cette touche a une fonction avancée', advancedBody: 'La fonction avancée reste prioritaire. Retirez-la depuis « Avancé » pour que ce changement prenne effet.', advancedAction: 'Changer quand même',
     layerTitle: 'Utiliser une touche de couche ?', layerBody: 'Cette touche deviendra transparente sur les couches supérieures ; leur affectation actuelle sera perdue.', layerAction: 'Continuer',
+    resetTitle: 'Mettre la réinitialisation d’usine sur cette touche ?', resetBody: 'Un appui long sur cette touche effacera tous les profils et réglages du clavier.', resetAction: 'Utiliser quand même',
+    missingMacro: (count) => `Ce clavier n’a que ${count} macros : choisissez une autre action.`,
     restoreTitle: 'Rétablir les touches d’usine ?', restoreBody: (system) => `Les quatre couches du mode ${system} reviendront à leur affectation d’origine pour ce profil.`, restoreAction: 'Rétablir',
     restored: 'Touches d’usine rétablies', restore: 'Rétablir les touches d’usine', hasAdvanced: 'Cette touche a une fonction avancée, qui reste prioritaire.',
     hasForeign: 'Cette touche a une fonction avancée que l’application ne connaît pas. Elle reste prioritaire.', seeForeign: 'Voir cette fonction',
@@ -100,7 +102,7 @@ export const fr: Messages = {
     },
     meanings: {
       none: 'La touche ne fait rien sur cette couche. Utile pour neutraliser la touche Windows en jeu.',
-      clear: 'La touche fait la même chose que sur la couche du dessous. Inutile sur la couche Principale, qui n’en a pas.',
+      clear: 'La touche fait la même chose que sur la couche du dessous.',
       fn: 'Active la couche correspondante tant que la touche est maintenue. Votre clavier a déjà une touche Fn ; pour Fn2 et Fn3, choisissez vous-même une touche.',
       zero: 'Désigne la couche Principale, déjà active par défaut. Rarement utile.',
     },
@@ -294,7 +296,7 @@ export const fr: Messages = {
   keys: {
     0: 'Aucune', 1: 'Transparente', 40: 'Entrée', 41: 'Échap', 42: 'Retour', 44: 'Espace', 57: 'Verr. Maj', 70: 'Impr.', 71: 'Défil', 73: 'Inser', 74: 'Début', 75: 'Pg préc', 76: 'Suppr', 77: 'Fin', 78: 'Pg suiv',
     83: 'Verr. Num', 88: 'Num Entrée', 225: 'Maj', 228: 'Ctrl droit', 229: 'Maj droite', 231: 'Win droit',
-    4905: 'Gest. des tâches', 6151: 'Bureau', 6152: 'Explorateur', 6165: 'Exécuter', 8303: 'Écran +', 8304: 'Écran -', 8373: 'Suivant', 8374: 'Précédent', 8375: 'Stop', 8397: 'Lecture', 8418: 'Muet',
+    4905: 'Gest. des tâches', 6187: 'Vue des tâches', 6151: 'Bureau', 6152: 'Explorateur', 6165: 'Exécuter', 8303: 'Écran +', 8304: 'Écran -', 8373: 'Suivant', 8374: 'Précédent', 8375: 'Stop', 8397: 'Lecture', 8418: 'Muet',
     8579: 'Musique', 8586: 'E-mail', 8594: 'Calculatrice', 8596: 'Ordinateur', 8737: 'Rechercher', 8739: 'Navigateur', 8740: 'Page préc.',
     16384: 'Souris relâchée', 16640: 'Clic gauche', 16896: 'Clic droit', 17152: 'Clic milieu', 17408: 'Souris avant', 17664: 'Souris arrière', 17920: 'Souris ←', 18176: 'Souris →', 18432: 'Souris ↑', 18688: 'Souris ↓',
     18945: 'Molette ↑', 19201: 'Molette ↓', 61696: 'Couche 0', 61952: 'Réinit. usine', 61953: 'Mode Windows', 61954: 'Mode Mac', 61955: 'Calibrer',

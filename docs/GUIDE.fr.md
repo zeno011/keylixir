@@ -72,7 +72,7 @@ Démarrez, enfoncez chaque touche à fond une fois, puis cliquez sur **Terminer*
 
 ![Page Macros](images/fr/macros.png)
 
-Capturez une suite de touches, choisissez comment elle se répète, puis enregistrez-la. **Comment marche ce déclenchement** montre l’effet du déclenchement choisi. Mettez-la ensuite sur une touche depuis **Affectation → Macros**.
+Le clavier a quatre macros, qui se partagent 112 actions : appuyer sur une touche en est une, la relâcher en est une autre. Capturez une suite de touches, choisissez comment elle se répète, puis enregistrez-la. **Comment marche ce déclenchement** montre l’effet du déclenchement choisi. Mettez-la ensuite sur une touche depuis **Affectation → Macros**.
 
 ### Profils
 

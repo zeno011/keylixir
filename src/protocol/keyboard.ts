@@ -189,6 +189,8 @@ export class Keyboard {
       spaceLeds: (await this.optional(c.getSpaceLeds(), c.parseSpaceLeds)) ?? 1,
       // `||`: the sliders divide by it. The only firmware accepted answers 10 (0.01 mm): to be looked at again if another one answers 0.
       precision: (await this.optional(c.getRtPrecision(), c.parseRtPrecision)) || 0.01,
+      /** How many macros a key can be given. */
+      macros: (await this.optional(c.getMacroSpace(), c.parseMacroSpace))?.count || c.MACROS,
     }
   }
 
@@ -273,7 +275,7 @@ export class Keyboard {
     const space = await this.ask(c.getMacroSpace(), c.parseMacroSpace)
     const macros: Macro[] = []
     // `||`: the page of the macros needs a first one. The only firmware accepted answers 4: to be looked at again if another one answers 0.
-    for (let id = 0; id < Math.min(space.count || 16, 16); id++) {
+    for (let id = 0; id < Math.min(space.count || c.MACROS, 16); id++) {
       const mode = await this.ask(c.getMacroMode(id), c.parseMacroMode)
       const data: c.MacroAction[] = []
       // 0xFFFF marks a slot that was never written.

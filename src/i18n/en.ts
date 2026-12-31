@@ -85,6 +85,8 @@ export const en = {
     layer: 'Layer', main: 'Main', changed: (name: string) => `Key changed: ${name}`,
     advancedTitle: 'This key has an advanced function', advancedBody: 'The advanced function takes priority. Remove it from “Advanced” for this change to take effect.', advancedAction: 'Change anyway',
     layerTitle: 'Use a layer key?', layerBody: 'This key will become transparent on the layers above; their current action will be lost.', layerAction: 'Continue',
+    resetTitle: 'Put the factory reset on this key?', resetBody: 'A long press on this key will erase every profile and setting on the keyboard.', resetAction: 'Use it anyway',
+    missingMacro: (count: number) => `This keyboard only has ${count} macros: choose another action.`,
     restoreTitle: 'Restore the factory keys?', restoreBody: (system: string) => `The four layers of ${system} mode will return to their original actions for this profile.`, restoreAction: 'Restore',
     restored: 'Factory keys restored', restore: 'Restore the factory keys', hasAdvanced: 'This key has an advanced function, which takes priority.',
     hasForeign: 'This key has an advanced function that the app does not know. It takes priority.', seeForeign: 'See this function',
@@ -101,7 +103,7 @@ export const en = {
     },
     meanings: {
       none: 'The key does nothing on this layer. Useful to turn off the Windows key during a game.',
-      clear: 'The key does the same as on the layer below. Of no use on the Main layer, which has none below.',
+      clear: 'The key does the same as on the layer below.',
       fn: 'Turns on the matching layer while the key is held. Your keyboard comes with an Fn key; for Fn2 and Fn3, choose a key yourself.',
       zero: 'Stands for the Main layer, which is already on by default. Rarely useful.',
     },
@@ -297,7 +299,7 @@ export const en = {
   keys: {
     0: 'None', 1: 'Transparent', 40: 'Enter', 41: 'Esc', 42: 'Backspace', 44: 'Space', 57: 'Caps Lock', 70: 'PrtSc', 71: 'ScrLk', 73: 'Ins', 74: 'Home', 75: 'PgUp', 76: 'Del', 77: 'End', 78: 'PgDn',
     83: 'Num Lock', 88: 'Num Enter', 225: 'Shift', 228: 'Right Ctrl', 229: 'Right Shift', 231: 'Right Win',
-    4905: 'Task Manager', 6151: 'Desktop', 6152: 'File Explorer', 6165: 'Run', 8303: 'Screen +', 8304: 'Screen -', 8373: 'Next', 8374: 'Previous', 8375: 'Stop', 8397: 'Play', 8418: 'Mute',
+    4905: 'Task Manager', 6187: 'Task view', 6151: 'Desktop', 6152: 'File Explorer', 6165: 'Run', 8303: 'Screen +', 8304: 'Screen -', 8373: 'Next', 8374: 'Previous', 8375: 'Stop', 8397: 'Play', 8418: 'Mute',
     8579: 'Music', 8586: 'E-mail', 8594: 'Calculator', 8596: 'This PC', 8737: 'Search', 8739: 'Browser', 8740: 'Page back',
     16384: 'Mouse released', 16640: 'Left click', 16896: 'Right click', 17152: 'Middle click', 17408: 'Mouse forward', 17664: 'Mouse back', 17920: 'Mouse ←', 18176: 'Mouse →', 18432: 'Mouse ↑', 18688: 'Mouse ↓',
     18945: 'Wheel ↑', 19201: 'Wheel ↓', 61696: 'Layer 0', 61952: 'Factory reset', 61953: 'Windows mode', 61954: 'Mac mode', 61955: 'Calibrate',

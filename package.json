@@ -1,7 +1,7 @@
 {
   "name": "keylixir",
   "productName": "Keylixir",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Desktop app to set up the KEYZ ELITE 400 HE keyboard",
   "license": "GPL-3.0-or-later",
   "private": true,

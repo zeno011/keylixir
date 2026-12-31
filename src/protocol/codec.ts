@@ -140,6 +140,8 @@ export const parseRtPrecision = (d: Uint8Array) => d[3] / 1000
 export const getLightingSleep = () => packet(Cmd.Global, Glob.LightingSleep, 1)
 export const setLightingSleep = (minutes: number) => packet(Cmd.Global, Glob.LightingSleep, 0, ...u16(minutes))
 export const parseLightingSleep = (d: Uint8Array) => rd16(d, 3)
+/** Macros of the only firmware accepted, for when the keyboard does not say how many it has. */
+export const MACROS = 4
 export const getMacroSpace = () => packet(Cmd.Global, Glob.MacroSpace, 0)
 export const parseMacroSpace = (d: Uint8Array) => ({ count: d[3], actions: rd16(d, 4) })
 export const getShakeOptimization = () => packet(Cmd.Global, Glob.ShakeOptimization, 1)

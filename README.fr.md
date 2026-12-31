@@ -15,7 +15,7 @@ Application Windows pour régler le clavier **KEYZ ELITE 400 HE**, sans navigate
 - **Sensibilité** : point de déclenchement, Rapid Trigger, zones mortes, pour plusieurs touches à la fois, avec des préréglages
 - **Avancé** : SOCD, RS, DKS, MPT, MT, TGL, END
 - **Calibration**, et test de la course des touches
-- **Macros** : capture et modification, jusqu’à 16
+- **Macros** : capture et modification, les quatre du clavier
 - **Profils** : les quatre du clavier, et autant que vous voulez enregistrés dans l’application
 - **Jeux** : prend le profil du jeu auquel vous jouez, et revient à celui par défaut quand le dernier se ferme
 - **À côté de l’horloge** : changez de profil depuis son icône, et voyez le profil actif dans le coin de l’écran quand il change ([avec quelques limites](docs/GUIDE.fr.md#quand-lapplication-est-hors-de-vue))

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type FocusEvent, type ReactNode } from 'react'
 import { useText } from '../i18n'
 import { Button, Field, Liquid, Pour, useTube } from '../liquid'
-import { GAMEPAD_GROUPS, GROUPS, MODIFIERS, combo, label, describe } from '../protocol/keycodes'
+import { GROUPS, MODIFIERS, combo, label, describe } from '../protocol/keycodes'
 
 /** Slider and field: only writes to the keyboard on release or on Enter. */
 export function Slider(p: {
@@ -79,22 +79,23 @@ export function Choice<T extends string | number>(p: { label: string; value: T; 
   )
 }
 
-/** Choice of a code: search, categories and combinations with modifiers. */
-export function KeyPicker(p: { value?: number; onPick: (code: number) => void; basicOnly?: boolean; gamepad?: boolean; /** Shown under the layer keys. */ layers?: ReactNode }) {
+/** Choice of a code: search, categories and combinations with modifiers. Without `groups`, only the keys of a keyboard. */
+export function KeyPicker(p: { value?: number; onPick: (code: number) => void; groups?: typeof GROUPS; /** Shown under the layer keys. */ layers?: ReactNode }) {
   const m = useText()
-  const groups = p.basicOnly ? [GROUPS[0]] : p.gamepad ? [...GROUPS, ...GAMEPAD_GROUPS] : GROUPS
+  const groups = p.groups ?? [GROUPS[0]]
   const [tab, setTab] = useState(groups[0].id)
   const [query, setQuery] = useState('')
   const [mods, setMods] = useState(0)
   const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
   const group = groups.find((g) => g.id === tab) ?? groups[0]
-  const codes = query ? groups.flatMap((g) => g.codes).filter((c) => fold(label(c)).includes(fold(query))) : group.codes
+  const found = groups.flatMap((g) => g.codes).filter((c) => fold(label(c)).includes(fold(query)))
+  const parts = query ? [found] : group.parts ?? [group.codes]
   const final = (code: number) => (mods && GROUPS[0].codes.includes(code) ? combo(mods, code) : code)
   return (
     <div className="picker">
       <div className="picker-bar">
         <Field type="search" placeholder={m.picker.search} aria-label={m.picker.search} value={query} onChange={(e) => setQuery(e.target.value)} />
-        {!p.basicOnly && (
+        {p.groups && (
           <div className="mods" role="group" aria-label={m.picker.combine}>
             <span>{m.picker.combine}</span>
             {MODIFIERS.map(({ bit, code }) => (
@@ -106,11 +107,15 @@ export function KeyPicker(p: { value?: number; onPick: (code: number) => void; b
       {groups.length > 1 && !query && (
         <Choice label={m.picker.category} value={group.id} onChange={setTab} options={groups.map((g) => ({ value: g.id, name: m.groups[g.id] }))} />
       )}
-      <div className="codes">
-        {codes.map((c) => (
-          <Button key={c} aria-pressed={final(c) === p.value} title={describe(c)} onClick={() => p.onPick(final(c))}>{label(c)}</Button>
+      <div className="parts">
+        {parts.map((codes, i) => (
+          <div key={i} className="codes">
+            {codes.map((c) => (
+              <Button key={c} aria-pressed={final(c) === p.value} title={describe(c)} onClick={() => p.onPick(final(c))}>{label(c)}</Button>
+            ))}
+          </div>
         ))}
-        {!codes.length && <p className="muted">{m.picker.none(query)}</p>}
+        {query && !found.length && <p className="muted">{m.picker.none(query)}</p>}
       </div>
       {group.id === 'special' && !query && p.layers}
     </div>

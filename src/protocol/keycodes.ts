@@ -21,28 +21,60 @@ for (let i = 0; i < 12; i++) LABELS[58 + i] = `F${i + 1}`
 for (let i = 0; i < 12; i++) LABELS[104 + i] = `F${i + 13}`
 for (let i = 0; i < 9; i++) LABELS[89 + i] = `Num ${i + 1}`
 export const MACRO_BASE = 62720
+export const FACTORY_RESET = 61952
+const TRANSPARENT = 1
 for (let i = 0; i < 16; i++) LABELS[MACRO_BASE + i] = `Macro ${i + 1}`
 
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i)
-const BASIC = [...range(4, 101), ...range(103, 115), ...range(224, 231)]
+/** The keys by kind, in the order of their AZERTY legends: the HID codes follow the places of the letters on a US keyboard. */
+const BASIC = [
+  [20, ...range(5, 15), 51, 17, 18, 19, 4, ...range(21, 25), 29, 27, 28, 26],
+  range(30, 39),
+  [16, 54, 55, 56, 45, 46, 47, 48, 49, 50, 52, 53, 100],
+  [40, 41, 42, 43, 44, 76, 73],
+  [80, 82, 81, 79, 74, 77, 75, 78],
+  [224, 228, 225, 229, 226, 230, 227, 231, 57, 101, 70, 71, 72],
+  [...range(58, 69), ...range(104, 115)],
+  [83, 98, ...range(89, 97), 99, 88, 87, 86, 85, 84, 103],
+]
 
 interface Group {
   id: keyof Messages['groups']
   codes: number[]
+  /** The same codes, in small groups. */
+  parts?: number[][]
 }
+/**
+ * What a key can be given. Left out, but still named for a key that already holds them: Calibrate (61955), which could leave the
+ * keyboard silent; Mac mode (61954) and Mission Control (4434), of no use on Windows; Lock Win (61961), which seemed to do nothing.
+ */
 export const GROUPS: Group[] = [
-  { id: 'basic', codes: BASIC },
+  { id: 'basic', codes: BASIC.flat(), parts: BASIC },
   { id: 'special', codes: [0, 1, 61696, 61697, 61698, 61699] },
   { id: 'media', codes: [8303, 8304, 8373, 8374, 8375, 8397, 8418, 8425, 8426, 8579, 8586, 8594, 8596, 8739, 8740, 8737] },
-  { id: 'system', codes: [4434, 4905, 6151, 6152, 6165, 65282] },
+  { id: 'system', codes: [6187, 4905, 6151, 6152, 6165, 65282] },
   { id: 'mouse', codes: [16384, 16640, 16896, 17152, 17408, 17664, 17920, 18176, 18432, 18688, 18945, 19201] },
   { id: 'light', codes: [...range(62208, 62216), ...range(62224, 62232)] },
-  { id: 'control', codes: [61952, 61953, 61954, 61955, 61957, 61958, 61959, 61960, 61961] },
+  { id: 'control', codes: [FACTORY_RESET, 61953, 61957, 61958, 61959, 61960] },
   { id: 'macro', codes: range(MACRO_BASE, MACRO_BASE + 15) },
 ]
 export const GAMEPAD_GROUPS: Group[] = [
   { id: 'classic', codes: [49153, 49154, 49156, 49160, 49168, 49184, 49216, 49280, 49409, 49410, 49412, 49416, 54017, 54021, 54023, 54019, 52992, 52993, 52994, 52995, 52736, 49664, 49665, 50176, 50177, 50688, 50689, 51200, 51201, 51712, 51713, 52224, 52225] },
 ]
+
+/** What can be given to a key of this layer, on a keyboard with this number of macros. */
+export const offered = ({ layer, macros, gamepad }: { layer: number; macros: number; gamepad: boolean }): Group[] =>
+  [...GROUPS, ...(gamepad ? GAMEPAD_GROUPS : [])].map((g) =>
+    // The main layer has none below.
+    g.id === 'special' && !layer ? { ...g, codes: g.codes.filter((c) => c !== TRANSPARENT) }
+    : g.id === 'macro' ? { ...g, codes: g.codes.slice(0, macros) } : g)
+/** What a key does on a layer: a transparent one takes the action of the layer below, which may be transparent too. */
+export function acting(codes: number[], layer: number): number {
+  while (layer && codes[layer] === TRANSPARENT) layer--
+  return codes[layer]
+}
+/** A macro that this keyboard does not have: earlier versions offered 16 of them. */
+export const isMissingMacro = (code: number, macros: number) => code >= MACRO_BASE + macros && code < MACRO_BASE + 16
 
 /** Combination: 0x1000 | modifiers << 8 | key. `code` is the modifier key itself, for its name. */
 export const MODIFIERS = [{ bit: 1, code: 224 }, { bit: 2, code: 225 }, { bit: 4, code: 226 }, { bit: 8, code: 227 }]
@@ -66,7 +98,7 @@ export function label(code: number): string {
 
 /** Details shown on hover. */
 export function describe(code: number): string {
-  if (code === 61952) return text().factoryResetKey
+  if (code === FACTORY_RESET) return text().factoryResetKey
   return code >= 0xf000 && !named(code) ? `${label(code)} (${hex(code)})` : label(code)
 }
 

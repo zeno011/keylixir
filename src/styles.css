@@ -262,6 +262,8 @@ button.key[data-wet] .cap { transform: none; transition: color 0.25s; }
 .picker { display: flex; flex-direction: column; gap: 12px; }
 .picker-bar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
 .picker-bar .basin { width: 240px; }
+/* Small groups share a line when they fit. */
+.parts { display: flex; flex-wrap: wrap; gap: 12px 22px; }
 .codes button { padding: 6px 10px; min-width: 38px; }
 .effects { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
 .effects button { text-align: left; padding: 6px 10px; }

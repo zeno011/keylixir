@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 (31 December 2026)
+## 1.0.1 (31 December 2026)
 
 First public version. Keylixir sets up the **KEYZ ELITE 400 HE** keyboard on Windows, without a browser, in English and French.
 
@@ -16,6 +16,18 @@ Only checked on a KEYZ ELITE 400 HE BW with firmware 0.0.2.0, on Windows 11. Wit
 Independent project, not affiliated with The G-Lab.
 
 The versions below were not published: they tell how the app was made.
+
+## 1.0.0 (31 December 2026)
+
+Prepared, then replaced by 1.0.1 before its publication. What 1.0.1 changed:
+
+- Key map: only the macros that the keyboard has are offered. The list went up to 16, while the keyboard has 4. A key that holds one of the others says so.
+- Key map: Calibrate, Lock Win and Mac mode are no longer offered. Task view replaces Mission Control. A key that already has one of them keeps it.
+- Key map: giving Factory reset to a key asks for a confirmation.
+- Key map: on Fn2 and Fn3, a transparent key shows the action of the layer right below, which is the one it does. It showed the one of the Main layer.
+- Key map: Transparent is no longer offered on the Main layer, and the meaning of each layer choice is shown under the choices.
+- Key map, Advanced and Macros: the keys to choose from are in small groups, letters from A to Z.
+- The simulated keyboard has 4 macros and 112 actions, like the real one.
 
 ## 0.12.128 (30 December 2026)
 

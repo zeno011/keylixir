@@ -15,7 +15,7 @@ Windows desktop app to set up the **KEYZ ELITE 400 HE** keyboard, without a brow
 - **Sensitivity**: actuation point, Rapid Trigger, dead zones, for several keys at once, with presets
 - **Advanced**: SOCD, RS, DKS, MPT, MT, TGL, END
 - **Calibration**, and a key travel test
-- **Macros**: recording and editing, up to 16
+- **Macros**: recording and editing, the four of the keyboard
 - **Profiles**: the four of the keyboard, plus as many as you like saved in the app
 - **Games**: takes the profile of the game you are playing, and goes back to the default one when the last one closes
 - **Next to the clock**: change profile from its icon, and see the active one in the corner of the screen when it changes ([with some limits](docs/GUIDE.md#while-the-app-is-out-of-sight))

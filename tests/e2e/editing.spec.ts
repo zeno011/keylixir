@@ -17,6 +17,79 @@ test('a key gets another action, and keeps it after a profile change', async ({ 
   await expect(key).toContainText('Mute')
 })
 
+test('only what this keyboard can do is offered to a key', async ({ app }) => {
+  const { page } = app
+  await app.connect()
+  await app.open('Key map')
+  await page.locator('[data-key="2-1"]').click()
+  const codes = page.locator('.codes button')
+  const names = async (search: string) => {
+    await page.getByRole('searchbox').fill(search)
+    return codes.allTextContents()
+  }
+  expect(await names('macro')).toEqual(['Macro 1', 'Macro 2', 'Macro 3', 'Macro 4'])
+  for (const gone of ['Transparent', 'Calibrate', 'Lock Win', 'Mac mode', 'Mission']) expect(await names(gone), gone).toEqual([])
+  expect(await names('task')).toEqual(['Task view', 'Task Manager'])
+  await page.getByRole('searchbox').fill('')
+  await page.getByRole('button', { name: 'Layers', exact: true }).click()
+  await expect(page.getByText('The key does nothing on this layer.')).toBeVisible()
+  await expect(page.getByText('The key does the same as on the layer below.')).toBeHidden()
+  await page.getByRole('button', { name: 'Fn', exact: true }).first().click()
+  await expect(page.getByText('The key does the same as on the layer below.')).toBeVisible()
+  expect(await names('Transparent')).toEqual(['Transparent'])
+})
+
+test('on Fn2, a transparent key shows its action of the Fn layer', async ({ app }) => {
+  const { page } = app
+  await app.connect()
+  await app.open('Key map')
+  const key = page.locator('[data-key="2-1"]')
+  const layer = (name: string) => page.getByRole('button', { name, exact: true }).first().click()
+  await key.click()
+  await layer('Fn')
+  await page.getByRole('searchbox').fill('mute')
+  await page.getByRole('button', { name: 'Mute', exact: true }).click()
+  await expect(key).toContainText('Mute')
+  await layer('Fn2')
+  await expect(key).toContainText('Mute')
+  await layer('Main')
+  await expect(key).toContainText('A')
+})
+
+test('the factory reset is only given to a key after a confirmation', async ({ app }) => {
+  const { page } = app
+  await app.connect()
+  await app.open('Key map')
+  const key = page.locator('[data-key="2-1"]')
+  await key.click()
+  await page.getByRole('searchbox').fill('factory')
+  const reset = page.getByRole('button', { name: 'Factory reset', exact: true })
+  await reset.click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText('erase every profile')
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await expect(key).toContainText('A')
+  await reset.click()
+  await dialog.getByRole('button', { name: 'Use it anyway' }).click()
+  await expect(key).toContainText('Factory reset')
+})
+
+test('a key with a macro that the keyboard does not have says so, until it gets another action', async ({ app }) => {
+  const { page } = app
+  // Macro 14 on Q. This keyboard says that it has three macros.
+  await plug(app, [0, 0, 2, 0], { replies: { ...TWO_KEYS, '3,1,0,3': [3, 1, 0, 3, 0, 0, 0x0d, 0xf5, 0, 0, 7, 0], '2,14,0,0': [2, 14, 0, 3, 112, 0] } })
+  await app.open('Key map')
+  const key = page.locator('[data-key="3-1"]')
+  await expect(key).toContainText('Macro 14')
+  await key.click()
+  const warning = page.getByText('This keyboard only has 3 macros: choose another action.')
+  await expect(warning).toBeVisible()
+  await page.getByRole('searchbox').fill('mute')
+  await page.getByRole('button', { name: 'Mute', exact: true }).click()
+  await expect(key).toContainText('Mute')
+  await expect(warning).toBeHidden()
+})
+
 test('Rapid Trigger is set on several keys at once', async ({ app }) => {
   const { page } = app
   await app.connect()
@@ -162,7 +235,7 @@ test('a macro is written by hand and kept', async ({ app }) => {
   await expect(page.getByText('Macro saved')).toBeVisible()
   await app.open('Lighting')
   await app.open('Macros')
-  await expect(page.getByText('2 of 960 actions used')).toBeVisible()
+  await expect(page.getByText('2 of 112 actions used')).toBeVisible()
 })
 
 test('a number changes with its small arrows, and a step of an advanced function with its box', async ({ app }) => {

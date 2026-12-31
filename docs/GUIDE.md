@@ -34,7 +34,7 @@ At rest, the liquid moves 15 times per second, for little processor: it stays al
 
 **Undo** and **Redo**, above the keyboard here and in Sensitivity, go back over your last changes (Ctrl+Z and Ctrl+Y). Lighting has its own list. Both are emptied when you change profile or close the app.
 
-Select a key, then the action to give it. The **Fn**, **Fn2** and **Fn3** layers apply while the matching key is held. Open **How the layers work**, or the **Layers** category of a key, for a short animation and the meaning of each choice.
+Select a key, then the action to give it. The **Fn**, **Fn2** and **Fn3** layers apply while the matching key is held. Open **How the layers work**, or the **Layers** category of a key, for a short animation. The meaning of each choice is shown there too.
 
 - To change profile from the keyboard, put **Control → Profile 1 to 4** on the Fn layer. There is no factory shortcut.
 - "No known effect" marks a factory code whose effect was not found.
@@ -72,7 +72,7 @@ Start, press each key all the way down once, then click **Finish** when they all
 
 ![Macros page](images/macros.png)
 
-Record a sequence of keys, choose how it repeats and save it. **How this trigger works** shows what the chosen trigger does. Then put it on a key from **Key map → Macros**.
+The keyboard has four macros, which share 112 actions: pressing a key is one action, releasing it is another. Record a sequence of keys, choose how it repeats and save it. **How this trigger works** shows what the chosen trigger does. Then put it on a key from **Key map → Macros**.
 
 ### Profiles
 

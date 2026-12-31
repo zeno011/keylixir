@@ -102,7 +102,7 @@ export function Demo({ kind, priority, depths }: { kind: Kind; priority?: number
 const FN = 61697, F1 = 58, VOLUME_DOWN = 8426
 const ABOVE: { value: Above; code: number }[] = [{ value: 'own', code: VOLUME_DOWN }, { value: 'clear', code: 1 }, { value: 'none', code: 0 }]
 
-/** Short lesson on the layers: the same key with and without Fn, for each thing that it can be on the Fn layer. Then what each choice means. */
+/** Short lesson on the layers: the same key with and without Fn, for each thing that it can be on the Fn layer. */
 export function LayerDemo() {
   const m = useText()
   const [above, setAbove] = useState<Above>('own')
@@ -130,12 +130,19 @@ export function LayerDemo() {
           <Steps lines={[steps.alone(name), steps.held, steps.both[above](name), steps.back(name)]} step={step} />
         </div>
       </div>
-      <ul className="rules meanings">
-        {([[[0], 'none'], [[1], 'clear'], [[61697, 61698, 61699], 'fn'], [[61696], 'zero']] as const).map(([codes, id]) => (
-          <li key={id}><b>{codes.map(label).join(', ')}</b><span>{m.map.meanings[id]}</span></li>
-        ))}
-      </ul>
     </div>
+  )
+}
+
+/** What each choice of the layers means. On the main layer, "transparent" is not offered. */
+export function Meanings({ main }: { main?: boolean }) {
+  const { meanings } = useText().map
+  return (
+    <ul className="rules meanings">
+      {([[[0], 'none'], [[1], 'clear'], [[61697, 61698, 61699], 'fn'], [[61696], 'zero']] as const).filter(([, id]) => !main || id !== 'clear').map(([codes, id]) => (
+        <li key={id}><b>{codes.map(label).join(', ')}</b><span>{meanings[id]}</span></li>
+      ))}
+    </ul>
   )
 }
 

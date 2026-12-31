@@ -53,7 +53,7 @@ A code is 16 bits long. Names are in `src/protocol/keycodes.ts` and `src/i18n/`.
 
 | Codes | Content |
 |---|---|
-| `0x0000`, `0x0001` | None, transparent (takes the layer below) |
+| `0x0000`, `0x0001` | None, transparent (takes the layer below: on Fn2, the action of Fn, tried once with one key) |
 | `0x0004` to `0x00E7` | HID keyboard usages |
 | `0x1000` to `0x1FFF` | Combination: `0x1000`, modifiers on bits 8 to 11, key |
 | `0x2000` to `0x2FFF` | Media |
@@ -63,7 +63,7 @@ A code is 16 bits long. Names are in `src/protocol/keycodes.ts` and `src/i18n/`.
 | `0xF100` to `0xF103` | Layers |
 | `0xF200` to `0xF2FF` | Control: reset, system, profiles |
 | `0xF300` to `0xF3FF` | Lighting |
-| `0xF500` to `0xF50F` | Macros 1 to 16 |
+| `0xF500` to `0xF50F` | Macros 1 to 16. This keyboard only has the first 4, see `2, 14` |
 
 `0xFF02` is Alt + Tab according to the manual. `0xFF00`, `0xFF01` and `0xF20B`, present on the factory Fn layer, remain unexplained.
 

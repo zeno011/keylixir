@@ -204,15 +204,6 @@ describe('backup', () => {
   })
   it('refuses what the keyboard does not have, or what is there twice, before any write', async () => {
     const { kb, port } = await demo()
-    // Four macros, like the real keyboard.
-    const send = port.sendReport.bind(port)
-    port.sendReport = async (id, data) => {
-      const q = new Uint8Array(data as ArrayBuffer)
-      if (q[0] !== 2 || q[1] !== 14) return send(id, data)
-      const reply = new Uint8Array(64)
-      reply.set([2, 14, 0, 4, 0x70])
-      queueMicrotask(() => (port as unknown as { emit(...d: number[]): void }).emit(...reply))
-    }
     const good = await createBackup(kb, 'Test')
     expect(good.macros).toHaveLength(4)
     const [zone] = good.areas

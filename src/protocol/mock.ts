@@ -1,4 +1,4 @@
-import { COLS, ROWS, REPORT_SIZE } from './codec'
+import { COLS, MACROS, ROWS, REPORT_SIZE } from './codec'
 import { WIDTH } from './sizes'
 import type { HidPort } from './transport'
 
@@ -140,7 +140,8 @@ export class MockKeyboard implements HidPort {
         this.put(`adv:${a}:${b}`, rest(4))
         return Array.from(q)
       case 7:
-        if (sub === 1) return [...head, a, ...this.get(`macro:${a}`, [0, 0, 0, 1, 0, 0])]
+        // A macro that it does not have: 255 instead of its number.
+        if (sub === 1) return a < MACROS ? [...head, a, ...this.get(`macro:${a}`, [0, 0, 0, 1, 0, 0])] : [...head, 255]
         if (sub === 2) { this.put(`macro:${a}`, rest(3)); return Array.from(q) }
         if (sub === 3) return [...head, a, b, ...this.get(`mdata:${a}:${b}`, [])]
         this.put(`mdata:${a}:${b}`, rest(4))
@@ -211,7 +212,7 @@ export class MockKeyboard implements HidPort {
       case 13:
         if (op === 0) this.put('sleep', [v, q[4]])
         return [...head, ...this.get('sleep', [10, 0])]
-      case 14: return [...head, 16, 0xc0, 3]
+      case 14: return [...head, MACROS, 112, 0]
       case 16:
         if (op === 0) this.put('shake', [v])
         return [...head, ...this.get('shake', [1])]

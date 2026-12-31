@@ -110,7 +110,7 @@ export function Macros() {
                 <Button aria-label={t.macro.moveUp} disabled={!i} onClick={() => move(i, -1)}><Sign name="up" /></Button>
                 <Button aria-label={t.macro.moveDown} disabled={i === draft.data.length - 1} onClick={() => move(i, 1)}><Sign name="down" /></Button>
                 <Button aria-label={t.common.delete} onClick={() => { setEditing(null); setData(draft.data.filter((_, j) => j !== i)) }}><Sign name="cross" /></Button>
-                {editing === i && <KeyPicker basicOnly value={a.code} onPick={(code) => { change(i, { code }); setEditing(null) }} />}
+                {editing === i && <KeyPicker value={a.code} onPick={(code) => { change(i, { code }); setEditing(null) }} />}
               </li>
             ))}
           </ol>
