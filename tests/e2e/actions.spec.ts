@@ -85,6 +85,30 @@ test.describe('macros', () => {
   })
 })
 
+test('the keys pressed during the test of the travel do nothing else', async ({ app }) => {
+  const { page } = app
+  await app.connect()
+  await app.open('Calibration')
+  await button(app, 'Test the travel').click()
+  await button(app, 'Start the test').click()
+  const finish = button(app, 'Finish')
+  await expect(finish).toBeFocused()
+  // Enter held down repeats, and Space presses a button when it is released.
+  for (const key of ['Enter', 'Enter', 'Enter']) {
+    await page.keyboard.down(key)
+    await expect(finish).toBeVisible()
+  }
+  await page.keyboard.up('Enter')
+  await page.keyboard.press('Space')
+  await page.keyboard.press('Tab')
+  await expect(finish).toBeFocused()
+  await finish.click()
+  // The keyboard works as before once it is over.
+  await expect(button(app, 'Start the test')).toBeFocused()
+  await page.keyboard.press('Space')
+  await expect(finish).toBeVisible()
+})
+
 test('the travel of the keys is measured without opening a calibration, until it is stopped', async ({ app }) => {
   const { page } = app
   await plugWhole(app, FIRMWARE)

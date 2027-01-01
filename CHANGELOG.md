@@ -2,6 +2,7 @@
 
 ## 1.0.2 (31 December 2026)
 
+- While the travel of the keys is tested, the keys pressed no longer act on the page: with Enter held down, the test stopped and started again in a loop.
 - The simulated keyboard, used by the demo and the tests, answers like the real one in four more cases: precision of Rapid Trigger, release point, Mac mode and factory reset. Nothing changes with a real keyboard.
 
 ## 1.0.1 (31 December 2026)

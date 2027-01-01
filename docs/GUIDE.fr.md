@@ -66,7 +66,7 @@ Certains jeux et tournois interdisent ces fonctions. Ouvrez **Jeux concernés** 
 
 ### Calibration
 
-Démarrez, enfoncez chaque touche à fond une fois, puis cliquez sur **Terminer** quand toutes affichent « Fait ». Pendant ce temps, le clavier n’écrit rien. **Tester la course** montre la profondeur mesurée sans rien changer.
+Démarrez, enfoncez chaque touche à fond une fois, puis cliquez sur **Terminer** quand toutes affichent « Fait ». Pendant ce temps, le clavier n’écrit rien. **Tester la course** montre la profondeur mesurée sans rien changer. Pendant ce test, l’application ignore les touches que vous enfoncez : cliquez sur **Terminer** pour l’arrêter.
 
 ### Macros
 
