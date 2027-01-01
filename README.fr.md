@@ -83,3 +83,5 @@ Copyright (C) 2026 zeno011
 Keylixir est un logiciel libre : vous pouvez le redistribuer et le modifier selon les termes de la [licence publique générale GNU](LICENSE) publiée par la Free Software Foundation, dans sa version 3 ou, si vous préférez, toute version ultérieure. Il est distribué sans aucune garantie. Seul le texte anglais de la licence fait foi.
 
 Le nom et le logo de Keylixir n’en font pas partie : une version modifiée doit utiliser les siens. Les noms et les marques du clavier n’en font pas partie non plus.
+
+**Vous reprenez un morceau de Keylixir, ou vous vous en inspirez ?** Que ce soit le code, la description du protocole ou une idée, une mention de [Keylixir](https://github.com/zeno011/keylixir) avec un lien ferait très plaisir. C’est une demande amicale, pas une condition ajoutée à la licence.
