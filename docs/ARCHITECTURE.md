@@ -111,7 +111,7 @@ What a web page cannot do goes through `window.desktop`, which `electron/preload
 - **Commands go one at a time.** Reading all the keys takes 232 of them, about 0.15 s at 8 kHz on the real keyboard: sending several together is not worth the risk.
 - **Nothing is written to an unknown version.** `load` compares the board and the firmware with `src/session/firmware.ts` first. Otherwise the app does not connect, and offers no way around it.
 - **Stored text may be damaged.** Settings then return to their defaults; a saved profile is left where it is and reported, never replaced by an empty one.
-- **An invalid value is refused** by the codec, never truncated. An import is checked entirely before the first write, and only writes what differs.
+- **An invalid value is refused** by the codec, never truncated. An import is checked entirely before the first write, and only writes what differs. `checkFits` compares it with the keyboard itself: something missing is refused, never filled in, for a loading by hand as for a game.
 
 ## Profile per game
 

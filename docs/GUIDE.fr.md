@@ -83,6 +83,7 @@ Le clavier a quatre macros, qui se partagent 112 actions : appuyer sur une touch
 - Quand le profil que vous chargez a une autre **correction des couleurs**, l’application demande laquelle garder. Celle du clavier est en général la bonne : c’est elle qui rend le blanc vraiment blanc.
 - **Tout exporter** crée un seul fichier avec tous les profils enregistrés et la liste des jeux, pour passer à un autre PC. Là-bas, **Ajouter un fichier** le lit : rien n’est remplacé, et ce qui est déjà présent est ignoré.
 - **Ajouter un fichier** et **Importer dans le profil actif** acceptent les sauvegardes de l’application. Un fichier `keyboard_config.json` du site officiel doit être chargé sur le site, qui l’écrit dans le clavier : enregistrez ensuite le profil dans l’application.
+- Une sauvegarde à laquelle il manque quelque chose (une touche, une zone d’éclairage ou une macro) est refusée, aussi pour un jeu : rien n’est écrit dans le clavier.
 
 ### Jeux
 

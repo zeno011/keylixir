@@ -104,6 +104,30 @@ describe('a saved profile in a borrowed slot', () => {
     expect((await kb.profiles()).current).toBe(0)
     await untouched()
   })
+  it.each<[string, (b: Backup) => void]>([
+    ['a key', (b) => { b.keys.pop() }],
+    ['a lighting zone', (b) => { b.areas.pop() }],
+    ['a macro', (b) => { b.macros.pop() }],
+  ])('refuses a saved profile without %s, like a loading by hand, before it borrows anything', async (_, spoil) => {
+    const { port, kb, connect, library, storage, board, before, playing, untouched } = await setup()
+    const incomplete = structuredClone(before[0])
+    incomplete.codes.WIN![0][incomplete.keys[0].row][incomplete.keys[0].col] = 9
+    spoil(incomplete)
+    const data = JSON.stringify(incomplete)
+    const { id } = await library.save({ name: 'Cut', board, data })
+    // A new start of the app, which knows nothing of the keyboard yet.
+    const { kb: fresh, borrower, transport } = await connect()
+    port.sent = []
+    await expect(borrower.play(game('x', { saved: id }), playing(), always)).rejects.toThrow('is incomplete')
+    await expect(loadSaved(fresh, data, 'Cut')).rejects.toThrow('is incomplete')
+    const changesProfile = (d: Uint8Array) => d[0] === 2 && d[1] === 3 && d[2] === 2
+    expect(port.sent.filter((d) => isWrite(d) || changesProfile(d))).toEqual([])
+    expect(await storage.list(board)).toEqual([])
+    expect(borrower.view.loans).toEqual([])
+    await transport.close()
+    expect((await kb.profiles()).current).toBe(0)
+    await untouched()
+  })
 })
 
 describe('changes made during a game', () => {

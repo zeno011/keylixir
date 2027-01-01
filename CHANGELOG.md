@@ -2,6 +2,7 @@
 
 ## 1.0.2 (31 December 2026)
 
+- A backup in which a key, a lighting zone or a macro is missing is refused before anything is written, and the app says what is missing. Before, the rest was written, and the keyboard kept a mix of two profiles without a word. The same goes for the saved profile of a game: no place is borrowed for it. The backups made by the app are complete: nothing changes for them.
 - The simulated keyboard, used by the demo and the tests, answers like the real one in four more cases: precision of Rapid Trigger, release point, Mac mode and factory reset. Nothing changes with a real keyboard.
 
 ## 1.0.1 (31 December 2026)

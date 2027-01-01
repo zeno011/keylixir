@@ -38,6 +38,13 @@ describe('an advanced function that the app does not know', () => {
   })
 })
 
+/** A place of the grid without a key. */
+function hole({ keys }: Backup) {
+  for (let row = 0; row < c.ROWS; row++)
+    for (let col = 0; col < c.COLS; col++) if (!keys.some((k) => k.row === row && k.col === col)) return { row, col }
+  throw new Error('The grid is full')
+}
+
 describe('backup', () => {
   it('restores the same profile after a reset', async () => {
     const { kb, port } = await demo()
@@ -234,6 +241,29 @@ describe('backup', () => {
     const b = structuredClone(good)
     b.areas[0].area.index = 5
     await expect(differsInCorrection(kb, b)).rejects.toThrow('invalid values')
+  })
+  it.each<[string, (b: Backup) => void, string]>([
+    ['a key', (b) => { b.keys.splice(3, 1) }, 'incomplete: the settings of a key are missing'],
+    ['every key', (b) => { b.keys = [] }, 'incomplete: the settings of '],
+    ['a lighting zone', (b) => { b.areas.pop() }, 'incomplete: a lighting zone is missing'],
+    ['a macro', (b) => { b.macros.pop() }, 'incomplete: a macro is missing'],
+    ['two macros', (b) => { b.macros.splice(1, 2) }, 'incomplete: 2 macros are missing'],
+    ['a key, with another one where the keyboard has none', (b) => { Object.assign(b.keys[3], hole(b)) }, 'contains a key that this keyboard does not have'],
+  ])('refuses a backup without %s before any write', async (_, spoil, message) => {
+    const { kb, port } = await demo()
+    const b = await createBackup(kb, 'Test')
+    // Something to write in every part, so that a refusal that comes too late is seen.
+    b.codes.WIN![0][b.keys[0].row][b.keys[0].col] = 5
+    b.keys[0].perf.press = 3
+    b.macros[0] = { ...b.macros[0], valid: true, actions: 1, data: [{ down: true, delay: 1, code: 4 }] }
+    b.areas[0].lighting.brightness = 1
+    spoil(b)
+    const read = parseBackup(JSON.stringify(b), 'deadbeef')
+    port.sent = []
+    await expect(restoreBackup(kb, read)).rejects.toThrow(message)
+    // Before the question about the colour correction, too.
+    await expect(differsInCorrection(kb, read)).rejects.toThrow(message)
+    expect(port.sent.filter(isWrite)).toEqual([])
   })
   it('refuses any invalid value, without cutting or replacing it', async () => {
     const { kb, port } = await demo()

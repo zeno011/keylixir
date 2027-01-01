@@ -1,5 +1,5 @@
 import { AppError } from '../i18n'
-import type { AreaState, Key, Keyboard, Macro } from './keyboard'
+import type { AreaState, Key, Keyboard, Layout, Macro } from './keyboard'
 import { LAYERS, keyId } from './keyboard'
 import * as c from './codec'
 import { COLS, ROWS, type Pos, type System } from './codec'
@@ -141,16 +141,25 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 /** Colour correction of every zone, to compare two of them. */
 export const correctionOf = (b: Pick<Backup, 'areas'>) => JSON.stringify(b.areas.map(({ area, correction: { r, g, b } }) => [area.index, r, g, b]))
 
-/** Only the keyboard knows its lighting zones: a write to another one would go nobody knows where. */
-async function checkAreas(kb: Keyboard, b: Backup) {
-  const own = await kb.areas()
-  if (!b.areas.every(({ area }) => own.some((o) => o.index === area.index && o.rows === area.rows && o.cols === area.cols)))
+/**
+ * A backup holds exactly the keys, lighting zones and macros of the keyboard, empty macros included. A write to another zone would go
+ * nobody knows where, and what is missing would leave a mix of two profiles. To be called before the first write.
+ */
+export function checkFits({ keys, areas, macros }: Layout, b: Backup) {
+  const own = new Set(keys.map(keyId))
+  if (!b.keys.every((k) => own.has(keyId(k)))) throw new AppError((m) => m.errors.backupOtherKeys)
+  if (b.macros.length > macros || !b.areas.every(({ area }) => areas.some((o) => o.index === area.index && o.rows === area.rows && o.cols === area.cols)))
     throw new AppError((m) => m.errors.backupInvalid)
+  // Nothing is there twice: `parseBackup` refuses it.
+  const lacks = { keys: own.size - b.keys.length, areas: areas.length - b.areas.length, macros: macros - b.macros.length }
+  if (lacks.keys) throw new AppError((m) => m.errors.backupNoKeys(lacks.keys))
+  if (lacks.areas) throw new AppError((m) => m.errors.backupNoZones(lacks.areas))
+  if (lacks.macros) throw new AppError((m) => m.errors.backupNoMacros(lacks.macros))
 }
 
 /** Tells whether the backup would change the colour correction of the active profile. */
 export async function differsInCorrection(kb: Keyboard, b: Backup) {
-  await checkAreas(kb, b)
+  checkFits(await kb.layout(), b)
   for (const a of b.areas) if (!same(await kb.correction(a.area.index), a.correction)) return true
   return false
 }
@@ -173,9 +182,10 @@ export async function restoreBackup(kb: Keyboard, b: Backup, keepCorrection = fa
   const codes = b.codes[system]
   if (!codes) throw new AppError((m) => m.errors.backupOtherSystem(system === 'MAC' ? 'Mac' : 'Windows'))
   const { macros, capacity } = await kb.macros()
-  await checkAreas(kb, b)
-  if (b.macros.length > macros.length || b.macros.reduce((sum, m) => sum + m.data.length, 0) > capacity) throw new AppError((m) => m.errors.backupInvalid)
+  const areas = await kb.areas()
+  if (b.macros.reduce((sum, m) => sum + m.data.length, 0) > capacity) throw new AppError((m) => m.errors.backupInvalid)
   const present = await kb.keys()
+  checkFits({ keys: present, areas, macros: macros.length }, b)
   refuseUnknown(present)
   const saved = new Map(b.keys.map((k) => [keyId(k), k]))
   const now = await kb.layerCodes()
@@ -187,8 +197,7 @@ export async function restoreBackup(kb: Keyboard, b: Backup, keepCorrection = fa
     }
   const done = new Set<string>()
   for (const k of present) {
-    const s = saved.get(keyId(k))
-    if (!s) continue
+    const s = saved.get(keyId(k))!
     if (!same({ ...k.perf, calibrated: 0 }, { ...s.perf, calibrated: 0 })) await write(() => kb.setPerformance(k, s.perf))
     if (done.has(keyId(k)) || same(k.advanced, s.advanced)) continue
     // A pair goes in two writes, one for each key: no wait must come between them.
