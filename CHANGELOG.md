@@ -2,6 +2,7 @@
 
 ## 1.0.2 (31 December 2026)
 
+- The part of the app that reaches the computer only answers the main frame of its own page, and limits the length of every text it receives from it. No way to misuse it was known.
 - The simulated keyboard, used by the demo and the tests, answers like the real one in four more cases: precision of Rapid Trigger, release point, Mac mode and factory reset. Nothing changes with a real keyboard.
 
 ## 1.0.1 (31 December 2026)

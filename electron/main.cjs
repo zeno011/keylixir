@@ -3,6 +3,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { pathToFileURL } = require('node:url')
 const { HIDDEN, createBackground } = require('./background.cjs')
+const { ORIGIN, isOurPage, parseMenu, parseNotice, parseProfiles, parseQuestion, sameOrigin } = require('./calls.cjs')
 const { createCard, parseCard } = require('./card.cjs')
 const { createCalibrations } = require('./calibration.cjs')
 const { createWatcher, openPrograms, programFrom, runningPrograms } = require('./games.cjs')
@@ -15,7 +16,6 @@ const { latestVersion, parseVersion } = require('./updates.cjs')
 
 /** The only keyboard the app may access, gamepad mode included. Shared with src/protocol/transport.ts. */
 const IDENTITIES = /** @type {string[][]} */ (require('./identities.json')).map((pair) => pair.map((hex) => parseInt(hex, 16)))
-const ORIGIN = 'app://keyz'
 /** Another folder can be given in the end-to-end tests only, like the programs below. */
 const DIST = (!app.isPackaged && process.env.KEYLIXIR_TEST_DIST) || path.join(__dirname, '..', 'dist')
 /** Replaces the list of running programs in the end-to-end tests; ignored in the installed app. */
@@ -29,8 +29,6 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: t
 
 /** @param {{ vendorId?: number, productId?: number }} d */
 const isKeyboard = (d) => IDENTITIES.some(([v, p]) => d.vendorId === v && d.productId === p)
-/** @param {unknown} url */
-const sameOrigin = (url) => typeof url === 'string' && (url === ORIGIN || url.startsWith(`${ORIGIN}/`))
 
 const fail = createFailure({ folder: () => app.getPath('userData'), language: () => app.getLocale(), show: (title, body) => dialog.showErrorBox(title, body), quit: () => app.exit(1) })
 // Not `showErrorBox`: it would stop the whole process until the answer, with the exchanges with the keyboard.
@@ -122,11 +120,11 @@ function createWindow() {
   })
 }
 
-/** Answers the calls of preload.cjs, from our own page only. */
+/** Answers the calls of preload.cjs, from the main frame of our own page only. */
 function handleCalls() {
   /** @param {string} channel @param {(...args: any[]) => unknown} action */
   const answer = (channel, action) => ipcMain.handle(channel, (event, ...args) => {
-    if (!sameOrigin(event.senderFrame?.url)) throw new Error('Refused')
+    if (!isOurPage(event)) throw new Error('Refused')
     started = true
     return action(...args)
   })
@@ -169,15 +167,15 @@ function handleCalls() {
     return filePaths[0] ? programFrom(filePaths[0]) : null
   })
 
-  answer('background:set', (options) => background.set({ on: options?.on === true, open: String(options?.open), quit: String(options?.quit) }))
-  answer('background:set-profiles', (p) => background.setProfiles({ names: Array.isArray(p?.names) ? p.names.map(String) : [], current: Number(p?.current), free: p?.free === true }))
-  answer('background:tell', (t) => background.tell({ title: String(t?.title), body: String(t?.body), version: parseVersion(t?.version) }))
+  answer('background:set', (options) => background.set(parseMenu(options)))
+  answer('background:set-profiles', (p) => background.setProfiles(parseProfiles(p)))
+  answer('background:tell', (t) => background.tell({ ...parseNotice(t), version: parseVersion(t?.version) }))
   answer('background:show-card', (c) => {
     const parsed = parseCard(c)
     if (parsed) return card.show(parsed)
   })
   answer('background:hide-card', card.hide)
-  answer('background:set-unsaved', (q) => background.setUnsaved(q ? { title: String(q.title), body: String(q.body), stay: String(q.stay), leave: String(q.leave) } : null))
+  answer('background:set-unsaved', (q) => background.setUnsaved(parseQuestion(q)))
   answer('background:asked', background.asked)
   answer('background:set-borrowed', (on) => background.setBorrowed(on === true))
   answer('background:returned', background.returned)

@@ -7,6 +7,7 @@ import path from 'node:path'
 import { promisify } from 'node:util'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createCalibrations } from '../electron/calibration.cjs'
+import { isOurPage, parseMenu, parseNotice, parseProfiles, parseQuestion } from '../electron/calls.cjs'
 import { parseCard } from '../electron/card.cjs'
 import { createWatcher, normalize, parsePrograms, programFrom, runningPrograms } from '../electron/games.cjs'
 import { createLibrary } from '../electron/library.cjs'
@@ -21,6 +22,38 @@ describe('card in the corner of the screen', () => {
     expect(parseCard({ kind: 'profile', title: 'x'.repeat(300), detail: 'Active', calm: 1, colours: { mark: '#9fe5fb', panel: 'url(x)', text: 3 }, more: 1 }))
       .toEqual({ kind: 'profile', title: 'x'.repeat(200), detail: 'Active', calm: false, colours: { mark: '#9fe5fb' } })
     for (const card of [null, undefined, {}, { kind: 'toString' }, { kind: 'other' }]) expect(parseCard(card)).toBeNull()
+  })
+})
+
+describe('calls of the page', () => {
+  const from = (url: string, parent: unknown = null) => isOurPage({ senderFrame: { url, parent } })
+  it('are only accepted from the main frame of the app', () => {
+    for (const url of ['app://keyz', 'app://keyz/index.html']) {
+      expect(from(url)).toBe(true)
+      expect(from(url, { url: 'app://keyz/index.html' })).toBe(false)
+    }
+    for (const url of ['https://example.test/', 'app://keyz.example.test/', 'app://other/index.html', 'file:///C:/index.html', 'about:blank', '']) expect(from(url)).toBe(false)
+    expect(isOurPage({ senderFrame: null })).toBe(false)
+  })
+  it('keep what the app sends', () => {
+    expect(parseMenu({ on: true, open: 'Open', quit: 'Quit' })).toEqual({ on: true, open: 'Open', quit: 'Quit' })
+    expect(parseProfiles({ names: ['One', 'Two'], current: 1, free: true })).toEqual({ names: ['One', 'Two'], current: 1, free: true })
+    expect(parseProfiles({ names: [], current: 0, free: false })).toEqual({ names: [], current: 0, free: false })
+    expect(parseNotice({ title: 'New', body: 'Click', version: '1.2.3' })).toEqual({ title: 'New', body: 'Click' })
+    expect(parseQuestion({ title: 'Quit?', body: 'Macros', stay: 'Cancel', leave: 'Quit' })).toEqual({ title: 'Quit?', body: 'Macros', stay: 'Cancel', leave: 'Quit' })
+    expect(parseQuestion(null)).toBeNull()
+  })
+  it('have their texts cut when they are too long', () => {
+    const long = 'x'.repeat(1_000_000)
+    expect(parseMenu({ on: true, open: long, quit: long })).toEqual({ on: true, open: 'x'.repeat(200), quit: 'x'.repeat(200) })
+    expect(parseProfiles({ names: [long], current: 0 }).names).toEqual(['x'.repeat(200)])
+    expect(parseNotice({ title: long, body: long })).toEqual({ title: 'x'.repeat(200), body: 'x'.repeat(2000) })
+    expect(Object.values(parseQuestion({ title: long, body: long, stay: long, leave: long })!).map((t) => t.length)).toEqual([200, 2000, 200, 200])
+  })
+  it('are refused with a value of another type, or too many profiles', () => {
+    for (const odd of [undefined, 3, 'text', [], {}, { title: 1, body: 'x' }, { title: 'x', body: {} }, { names: 'x', current: 0 }, { names: [1], current: 0 }, { names: ['x'], current: '0' }, { names: Array(17).fill('x'), current: 0 }])
+      for (const parse of [parseMenu, parseProfiles, parseNotice, parseQuestion]) expect(() => parse(odd)).toThrow(TypeError)
+    for (const parse of [parseMenu, parseProfiles, parseNotice]) expect(() => parse(null)).toThrow(TypeError)
   })
 })
 
