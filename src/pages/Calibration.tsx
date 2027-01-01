@@ -45,6 +45,20 @@ export function Calibration() {
     }).then(() => { if (!stop) setActive(false) })
     return () => { stop = true }
   }, [active, calibrating, kb, board])
+  // During the test the keyboard still types: Enter and Space would press the button that has the focus, Tab would move it.
+  useEffect(() => {
+    if (!active || calibrating) return
+    const ignore = (e: KeyboardEvent) => {
+      e.preventDefault()
+      e.stopPropagation()
+    }
+    window.addEventListener('keydown', ignore, true)
+    window.addEventListener('keyup', ignore, true)
+    return () => {
+      window.removeEventListener('keydown', ignore, true)
+      window.removeEventListener('keyup', ignore, true)
+    }
+  }, [active, calibrating])
   // Nobody would see why the keyboard types nothing.
   useEffect(() => desktop?.background.onHidden(() => setActive(false)), [])
 

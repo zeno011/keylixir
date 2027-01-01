@@ -68,7 +68,7 @@ Some games and tournaments forbid these functions. Open **Games concerned** to s
 
 ### Calibration
 
-Start, press each key all the way down once, then click **Finish** when they all show "Done". The keyboard types nothing meanwhile. **Test the travel** shows the measured depth without changing anything.
+Start, press each key all the way down once, then click **Finish** when they all show "Done". The keyboard types nothing meanwhile. **Test the travel** shows the measured depth without changing anything. During this test, the app ignores the keys you press: click **Finish** to end it.
 
 ### Macros
 

@@ -2,6 +2,7 @@
 
 ## 1.0.2 (31 December 2026)
 
+- While the travel of the keys is tested, the keys pressed no longer act on the page: with Enter held down, the test stopped and started again in a loop.
 - The part of the app that reaches the computer only answers the main frame of its own page, and limits the length of every text it receives from it. No way to misuse it was known.
 - When the keyboard announces a mode that is neither Windows nor Mac, the app stops instead of taking it for Windows.
 - A backup in which a key, a lighting zone or a macro is missing is refused before anything is written, and the app says what is missing. Before, the rest was written, and the keyboard kept a mix of two profiles without a word. The same goes for the saved profile of a game: no place is borrowed for it. The backups made by the app are complete: nothing changes for them.
