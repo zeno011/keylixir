@@ -1,18 +1,27 @@
 import { useText } from '../i18n'
 import { Link } from '../liquid'
-import { correctionOf, differsInCorrection, parseBackup, sameProfile, type Backup } from '../protocol/backup'
+import { correctionOf, differsInColour, parseBackup, sameProfile, type Backup } from '../protocol/backup'
 import { useStore } from '../state'
 
-/** Asks which colour correction to keep when the one of `backup` is not the one of the active profile. null: the user gives up. */
-export function useBalanceChoice() {
+/** Asks what to keep of the keyboard when `backup` has another colour correction, or other painted keys. null: the user gives up. */
+export function useColourChoice() {
   const m = useText()
   const { kb, read, choose } = useStore()
-  return async (backup: Backup): Promise<'keyboard' | 'profile' | null> => {
-    let differs = false
-    if (!(await read(() => kb.exclusive(async () => { differs = await differsInCorrection(kb, backup) })))) return null
-    if (!differs) return 'profile'
-    const answer = await choose(m.balance.title, m.balance.body(backup.profile), m.balance.keep, m.balance.replace)
-    return answer && (answer === 'first' ? 'keyboard' : 'profile')
+  return async (backup: Backup): Promise<{ keepCorrection: boolean; keepPainting: boolean } | null> => {
+    let differs = { correction: false, painting: false }
+    if (!(await read(() => kb.exclusive(async () => { differs = await differsInColour(kb, backup) })))) return null
+    const keep = { keepCorrection: false, keepPainting: false }
+    if (differs.correction) {
+      const answer = await choose(m.balance.title, m.balance.body(backup.profile), m.balance.keep, m.balance.replace)
+      if (!answer) return null
+      keep.keepCorrection = answer === 'first'
+    }
+    if (differs.painting) {
+      const answer = await choose(m.painting.title, m.painting.body(backup.profile), m.painting.keep, m.painting.replace)
+      if (!answer) return null
+      keep.keepPainting = answer === 'first'
+    }
+    return keep
   }
 }
 

@@ -98,8 +98,10 @@ export class MockKeyboard implements HidPort {
     this.emit(...q)
   }
 
-  private get(key: string, fallback: number[]) { return this.store.get(`${this.profile}:${key}`) ?? fallback }
-  private put(key: string, v: number[]) { this.store.set(`${this.profile}:${key}`, v) }
+  /** The painted colours are the same in every profile, like in the real one. */
+  private place(key: string) { return key.startsWith('color:') ? key : `${this.profile}:${key}` }
+  private get(key: string, fallback: number[]) { return this.store.get(this.place(key)) ?? fallback }
+  private put(key: string, v: number[]) { this.store.set(this.place(key), v) }
   private codes(sys: number, layer: number, row: number) {
     return this.get(`codes:${sys}:${layer}:${row}`, this.defaults(layer, row)).slice()
   }
