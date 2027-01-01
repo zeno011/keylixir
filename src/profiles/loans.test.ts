@@ -41,6 +41,10 @@ describe('what a borrowed slot holds', () => {
     await restoreBackup(kb, original)
     expect(verdict({ original, placed }, await createBackup(kb, 'Mine'))).toBe('original')
   })
+  it('does not depend on what is painted', async () => {
+    const { original, wanted } = await pair()
+    expect(differences({ ...original, areas: wanted.areas.map((a, i) => ({ ...original.areas[i], colors: a.colors })) }, original)).toEqual([])
+  })
   it('is an interrupted copy at every moment of the way there and back', async () => {
     const { port, kb, original, wanted } = await pair()
     const placed = afterCopy(original, wanted, false)

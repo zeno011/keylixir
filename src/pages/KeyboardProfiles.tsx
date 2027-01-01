@@ -5,7 +5,7 @@ import { useText } from '../i18n'
 import { Button, Pour, Sign } from '../liquid'
 import { createBackup, parseBackup, restoreBackup, sameProfile } from '../protocol/backup'
 import { useStore } from '../state'
-import { useBalanceChoice } from './balance'
+import { useColourChoice } from './balance'
 import { FileButton, NameField } from '../ui/ui'
 
 /** The profiles stored in the keyboard itself. */
@@ -13,7 +13,7 @@ export function KeyboardProfiles() {
   const m = useText()
   const { kb, info, profiles, patch, library, loans, run, read, change, confirm, notify } = useStore()
   const current = profiles.names[profiles.current]
-  const chooseBalance = useBalanceChoice()
+  const chooseColours = useColourChoice()
   /** Profile being renamed. Its field lies over its row. */
   const [renaming, setRenaming] = useState<number | null>(null)
   const editor = useRef<HTMLDivElement>(null)
@@ -29,8 +29,8 @@ export function KeyboardProfiles() {
     const backup = parseBackup(await file.text(), info.boardId)
     const { check } = sameProfile(kb)
     if (!(await confirm(m.profiles.replaceTitle, m.profiles.replaceBody(current, backup.profile), m.profiles.replaceAction))) return
-    const use = await chooseBalance(backup)
-    if (use && await change(() => loans.replace(async () => { check(); await restoreBackup(kb, backup, use === 'keyboard') }), m.profiles.writing)) notify(m.profiles.loaded)
+    const keep = await chooseColours(backup)
+    if (keep && await change(() => loans.replace(async () => { check(); await restoreBackup(kb, backup, keep.keepCorrection, keep.keepPainting) }), m.profiles.writing)) notify(m.profiles.loaded)
   })
   const rename = (i: number, name: string) =>
     run(async () => {

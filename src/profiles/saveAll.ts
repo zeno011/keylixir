@@ -1,7 +1,7 @@
 import type { LibraryStorage } from '../desktop'
 import { AppError } from '../i18n'
 import { differences } from './loans'
-import { createBackup, parseBackup, type Backup } from '../protocol/backup'
+import { createBackup, paintingOf, parseBackup, type Backup } from '../protocol/backup'
 import type { Keyboard } from '../protocol/keyboard'
 import { ClosedError, SendError, ShortError, TimeoutError } from '../protocol/transport'
 
@@ -64,7 +64,8 @@ export async function findSaved(library: Pick<LibraryStorage, 'list' | 'read'>, 
   for (const p of await library.list()) {
     if (p.board !== backup.board || p.name !== name.trim()) continue
     try {
-      if (!differences(parseBackup(await library.read(p.id), backup.board), backup).length) return p.id
+      const saved = parseBackup(await library.read(p.id), backup.board)
+      if (!differences(saved, backup).length && paintingOf(saved) === paintingOf(backup)) return p.id
     } catch {
       // A damaged one does not count: this content is not safe there.
     }
