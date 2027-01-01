@@ -110,7 +110,8 @@ export type System = 'WIN' | 'MAC'
 export const getSystem = () => packet(Cmd.Global, Glob.System, READ)
 const SYSTEMS: System[] = ['WIN', 'MAC']
 export const setSystem = (s: System) => packet(Cmd.Global, Glob.System, WRITE, below(SYSTEMS.length, SYSTEMS.indexOf(s), 'system'))
-export const parseSystem = (d: Uint8Array): System => (d[3] === 1 ? 'MAC' : 'WIN')
+/** Never guessed: the keys of the other mode would be shown, and written. */
+export const parseSystem = (d: Uint8Array): System => SYSTEMS[below(SYSTEMS.length, d[3], 'system')]
 
 export const REPORT_RATES = ['8 kHz', '4 kHz', '2 kHz', '1 kHz', '500 Hz', '250 Hz', '125 Hz'] as const
 export const getReportRates = () => packet(Cmd.Global, Glob.ReportRate, 0)

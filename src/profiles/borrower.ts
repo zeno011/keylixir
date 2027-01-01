@@ -3,7 +3,7 @@ import type { LibraryStorage, SavedProfile } from '../desktop'
 import { AppError } from '../i18n'
 import { serialize } from './files'
 import { afterCopy, atConnection, chooseSlot, differences, readLoan, type Loan, type LoanStorage, type Part, type StoredLoan } from './loans'
-import { correctionOf, createBackup, parseBackup, restoreBackup, type Backup } from '../protocol/backup'
+import { checkFits, correctionOf, createBackup, parseBackup, restoreBackup, type Backup } from '../protocol/backup'
 import type { Keyboard } from '../protocol/keyboard'
 
 /** For the simulated keyboard, which forgets everything too. */
@@ -209,6 +209,8 @@ export class Borrower {
     let wanted = await read()
     const { system } = await this.kb.settings()
     if (!wanted.codes[system]) throw new AppError((m) => m.errors.backupOtherSystem(system === 'MAC' ? 'Mac' : 'Windows'))
+    // Before a slot is chosen: nothing is borrowed for a profile that will be refused.
+    checkFits(await this.kb.layout(), wanted)
     const { names } = await this.kb.profiles()
     const lent = [...this.loans.values()].flatMap(({ slot, state }) => (state ? [{ slot, saved: state.saved }] : []))
     const slots = (list: Game[]) => list.map(slotOf).filter((slot) => slot !== null)
@@ -253,7 +255,7 @@ export class Borrower {
     }
     await this.setState(loan, 'copying', id, placed)
     this.copies++
-    await restoreBackup(this.kb, placed)
+    await restoreBackup(this.kb, placed, false, true)
     if (names[slot] !== entry.name) await this.kb.renameProfile(slot, entry.name)
     await this.setState(loan, 'placed')
     return result
@@ -287,9 +289,11 @@ export class Borrower {
       const [mine, placed] = [stored, before].map((b) => b.areas.find((x) => x.area.index === a.area.index))
       // Left out at the copy, and still untouched: the slot holds the one of the keyboard, not its own.
       const [own, copied, held] = [mine, placed, a].map((x) => x && correctionOf({ areas: [x] }))
-      if (!mine || own === copied || held !== copied) return a
+      // What is painted in the keyboard is not a change of this profile.
+      const kept = { ...a, colors: mine?.colors ?? a.colors }
+      if (!mine || own === copied || held !== copied) return kept
       left = true
-      return { ...a, correction: mine.correction }
+      return { ...kept, correction: mine.correction }
     })
     // Without its name: the user may have changed it since the list was read.
     await this.library.save({ id: entry.id, board: this.board, data: serialize({ ...now, profile: entry.name, codes: { ...stored.codes, ...now.codes }, areas }) })
@@ -320,7 +324,7 @@ export class Borrower {
   private async putBack(loan: Loan, original: Backup) {
     const { slot, name } = loan
     await this.setState(loan, 'returning')
-    await restoreBackup(this.kb, original)
+    await restoreBackup(this.kb, original, false, true)
     if ((await this.kb.profiles()).names[slot] !== name) await this.kb.renameProfile(slot, name)
     if (differences(await createBackup(this.kb, name), original).length) throw new AppError((m) => m.errors.loanNotBack(name))
     await this.storage.close(this.board, slot)

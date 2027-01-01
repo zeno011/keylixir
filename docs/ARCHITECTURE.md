@@ -27,6 +27,7 @@ What a web page cannot do goes through `window.desktop`, which `electron/preload
 | `electron/startup.cjs`, `src/Crash.tsx` | What the user reads when the app cannot start, or when the page fails |
 | `electron/trouble.cjs` | Errors once the app has started: `error.log`, the message when the page is gone, and what the next start says of a message that got no answer |
 | `src/session/stopNotices.ts` | What the app says after it stopped without warning |
+| `electron/calls.cjs` | Which calls of the page are accepted: from its main frame only, with texts of a limited length |
 | `electron/page.cjs` | Which file an address of the page leads to, and what the page may load |
 | `electron/games.cjs`, `electron/windows.cjs` | Running programs and the one in front, and the list to choose a game from |
 | `electron/processes.cjs` | Names of the running programs, asked directly to Windows |
@@ -74,7 +75,7 @@ What a web page cannot do goes through `window.desktop`, which `electron/preload
 | `src/board/pace.ts` | How often these colours are read |
 | `src/board/sides.tsx` | The two edges of the keyboard, for the Decor zone |
 | `src/pages/loans.tsx` | The question about a borrowed slot whose content is not recognised |
-| `src/profiles/balance.ts`, `src/pages/balance.tsx` | Colour correction of a loaded profile: what was answered, then the question and its reminder |
+| `src/profiles/balance.ts`, `src/pages/balance.tsx` | Colour correction and painted keys of a loaded profile: what was answered, then the questions and the reminder |
 | `src/board/insist.ts`, `src/board/previewCuts.ts` | Colours that could not be read: new attempts, and the single message about them |
 | `src/pages/reading.tsx` | How a page reads the keyboard and tries again, and what it shows while it is read, when it could not be, and in the place of a setting without an answer |
 | `src/pages/functions.ts` | Rules of the advanced functions, without the page: how a new one starts, what prevents saving it, the other key of a pair, and the keys that lose theirs |
@@ -111,7 +112,7 @@ What a web page cannot do goes through `window.desktop`, which `electron/preload
 - **Commands go one at a time.** Reading all the keys takes 232 of them, about 0.15 s at 8 kHz on the real keyboard: sending several together is not worth the risk.
 - **Nothing is written to an unknown version.** `load` compares the board and the firmware with `src/session/firmware.ts` first. Otherwise the app does not connect, and offers no way around it.
 - **Stored text may be damaged.** Settings then return to their defaults; a saved profile is left where it is and reported, never replaced by an empty one.
-- **An invalid value is refused** by the codec, never truncated. An import is checked entirely before the first write, and only writes what differs.
+- **An invalid value is refused** by the codec, never truncated. An import is checked entirely before the first write, and only writes what differs. `checkFits` compares it with the keyboard itself: something missing is refused, never filled in, for a loading by hand as for a game.
 
 ## Profile per game
 
@@ -126,6 +127,7 @@ The keyboard holds four profiles. A profile saved in the app therefore borrows t
 - **What the slot held is on the disk before the first write**, and is only deleted once it was read again in the keyboard. A cut at any moment is caught up at the next connection, before any game may change anything.
 - **What is not recognised is never overwritten.** If the slot was changed elsewhere meanwhile, the page asks the user, without a window over the game.
 - **Changes made during a game belong to its saved profile.** They are saved 2 s after the last one, and once more before the original comes back, for those made with Fn. A colour correction that was left out is not one of them, nor is another profile that the user loads by hand.
+- **What is painted is never written nor compared.** The four profiles of the keyboard share it, see [PROTOCOL.md](PROTOCOL.md): one game would change it for the others, and it would then pass for a change made by the user. The saved profile keeps its own, for a loading by hand.
 - **The slots are given back** when the last game closes, when the user leaves the keyboard or the app (10 s at most), and before the saved profile is deleted or the key mode changes: only the keys of the current mode can be written.
 
 ## Out of sight

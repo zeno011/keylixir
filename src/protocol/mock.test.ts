@@ -15,6 +15,13 @@ describe('the simulated keyboard answers like the real one', () => {
     await kb.setPerformance(k, { ...k.perf, press: 2, release: 1, rtRelease: 0.4 })
     expect((await kb.keys())[0].perf).toMatchObject({ press: 2, release: 2, rtRelease: 0.4 })
   })
+  it('for the painted colours, which its four profiles share', async () => {
+    const { kb } = await demo()
+    const [area] = await kb.areas()
+    await kb.setColors(area.index, (await kb.colors(area)).map((x, i) => (i === 2 ? { r: 1, g: 2, b: 3, custom: true } : x)))
+    await kb.setProfile(1)
+    expect((await kb.colors(area))[2]).toEqual({ r: 1, g: 2, b: 3, custom: true })
+  })
   it('for Mac mode, which it leaves by itself', async () => {
     const { kb } = await demo()
     await kb.setSystem('MAC')

@@ -24,6 +24,13 @@ export interface AreaState {
   correction: c.Rgb
   colors: c.KeyColor[]
 }
+/** What the keyboard is made of, whatever its profile. */
+export interface Layout {
+  keys: c.Pos[]
+  areas: c.LightingArea[]
+  /** Number of macros. */
+  macros: number
+}
 export interface LiveRow {
   travel: number[]
   status: number[]
@@ -214,6 +221,17 @@ export class Keyboard {
     return (await this.current()) !== before && before !== undefined
   }
 
+  private places: c.Pos[] | undefined
+  private built: Layout | undefined
+  /** Read once: it does not change while the keyboard is connected. */
+  async layout(): Promise<Layout> {
+    return (this.built ??= {
+      keys: this.places ?? (await this.keys()).map(({ row, col }) => ({ row, col })),
+      areas: await this.areas(),
+      macros: (await this.macroSpace()).count,
+    })
+  }
+
   async keys(onProgress: (ratio: number) => void = () => {}): Promise<Key[]> {
     const keys: Key[] = []
     for (let row = 0; row < c.ROWS; row++) {
@@ -233,6 +251,7 @@ export class Keyboard {
       }
       onProgress((row + 1) / c.ROWS)
     }
+    this.places = keys.map(({ row, col }) => ({ row, col }))
     return keys
   }
 
@@ -270,12 +289,16 @@ export class Keyboard {
     return colors.slice(0, total)
   }
 
-  async macros() {
+  private async macroSpace() {
     // Not optional: the keyboard refuses to read a macro that it does not have, and their number cannot be guessed.
     const space = await this.ask(c.getMacroSpace(), c.parseMacroSpace)
-    const macros: Macro[] = []
     // `||`: the page of the macros needs a first one. The only firmware accepted answers 4: to be looked at again if another one answers 0.
-    for (let id = 0; id < Math.min(space.count || c.MACROS, 16); id++) {
+    return { ...space, count: Math.min(space.count || c.MACROS, 16) }
+  }
+  async macros() {
+    const space = await this.macroSpace()
+    const macros: Macro[] = []
+    for (let id = 0; id < space.count; id++) {
       const mode = await this.ask(c.getMacroMode(id), c.parseMacroMode)
       const data: c.MacroAction[] = []
       // 0xFFFF marks a slot that was never written.

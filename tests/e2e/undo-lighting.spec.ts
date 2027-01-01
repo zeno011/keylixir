@@ -22,7 +22,7 @@ async function slide(from: Locator, to: Locator, button: 'left' | 'right' = 'lef
 const held = (app: TestApp, zone = 0) => app.page.evaluate((zone) => {
   const { store } = (window as unknown as { keyboard: { store: Map<string, number[]> } }).keyboard
   return [...store].flatMap(([name, data]) => {
-    const [, kind, area, part] = name.split(':')
+    const [kind, area, part] = name.split(':')
     if (kind !== 'color' || Number(area) !== zone) return []
     return data.flatMap((v, i) => (i % 4 === 3 && v ? [(Number(part) - 3) * 15 + (i - 3) / 4] : []))
   }).length
@@ -110,7 +110,7 @@ test('lighting changed in another way since is left alone', async ({ app }) => {
   // Without a word from the keyboard.
   await page.evaluate(() => {
     const { store } = (window as unknown as { keyboard: { store: Map<string, number[]> } }).keyboard
-    for (const [name, data] of store) if (name.includes(':color:0:')) store.set(name, data.map((v, i) => (i % 4 === 0 && data[i + 3] ? 200 : v)))
+    for (const [name, data] of store) if (name.startsWith('color:0:')) store.set(name, data.map((v, i) => (i % 4 === 0 && data[i + 3] ? 200 : v)))
   })
   await undo(app).click()
   await expect(page.getByText('This lighting was changed in another way since then.')).toBeVisible()

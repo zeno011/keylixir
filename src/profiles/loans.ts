@@ -12,23 +12,19 @@ export type Part = 'keys' | 'sensitivity' | 'advanced' | 'macros' | 'lighting'
 type Content = Pick<Backup, 'keys' | 'codes' | 'macros' | 'areas'>
 
 /**
- * What the slot holds once `wanted` was copied over `original`. Only the keys of the saved profile are written, and its colour
- * correction only if it was accepted: see `restoreBackup`.
+ * What the slot holds once `wanted`, which passed `checkFits`, was copied over `original`. Its colour correction is only written if it
+ * was accepted: see `restoreBackup`. What is painted stays the one of the keyboard: no game writes it.
  */
 export function afterCopy(original: Backup, wanted: Backup, keepCorrection: boolean): Backup {
-  const keys = new Map(wanted.keys.map((k) => [keyId(k), k]))
-  const areas = new Map(wanted.areas.map((a) => [a.area.index, a]))
+  const own = new Map(original.areas.map((a) => [a.area.index, a.correction]))
   return {
     ...original,
     profile: wanted.profile,
     // Those of the mode the keyboard is in: the only ones that can be written, and read again.
     codes: Object.fromEntries(Object.entries(original.codes).map(([system, grid]) => [system, wanted.codes[system as System] ?? grid])),
-    keys: original.keys.map((k) => keys.get(keyId(k)) ?? k),
-    macros: original.macros.map((m, i) => wanted.macros[i] ?? m),
-    areas: original.areas.map((a) => {
-      const copied = areas.get(a.area.index)
-      return copied ? { ...copied, correction: keepCorrection ? a.correction : copied.correction } : a
-    }),
+    keys: wanted.keys,
+    macros: wanted.macros,
+    areas: wanted.areas.map((a) => ({ ...a, correction: (keepCorrection && own.get(a.area.index)) || a.correction })),
   }
 }
 
@@ -38,7 +34,7 @@ const text = (value: unknown): string =>
 
 /**
  * Every value that a copy writes, by its place, without what the keyboard changes by itself: `release` follows `press`, `calibrated`
- * is its own, and a cell that is not painted follows the effect. A code only counts where there is a key.
+ * is its own. What is painted is left out: it belongs to no profile, see `paintingOf`. A code only counts where there is a key.
  */
 function values({ keys, codes, macros, areas }: Content) {
   const all = new Map<string, string>()
@@ -53,11 +49,10 @@ function values({ keys, codes, macros, areas }: Content) {
     add('macros', `${i}`, { repeat, mode, length: data.length })
     data.forEach((action, n) => add('macros', `${i}/${n}`, action))
   })
-  for (const { area, lighting, palette, correction: { r, g, b }, colors } of areas) {
+  for (const { area, lighting, palette, correction: { r, g, b } } of areas) {
     add('lighting', `${area.index}`, lighting)
     add('lighting', `${area.index}/palette`, palette)
     add('lighting', `${area.index}/correction`, [r, g, b])
-    colors.forEach((x, i) => add('lighting', `${area.index}/${i}`, x.custom ? x : null))
   }
   return all
 }
