@@ -72,6 +72,10 @@ describe('a profile already saved', () => {
     const { library, before, board } = await setup()
     const save = (name: string, backup: Backup) => library.save({ name, board, data: serialize(backup) })
     expect(await findSaved(library, 'Mine 1', before[0])).toBeNull()
+    const painted = structuredClone(before[0])
+    painted.areas[0].colors[2] = { r: 1, g: 2, b: 3, custom: true }
+    await save('Mine 1', painted)
+    expect(await findSaved(library, 'Mine 1', before[0])).toBeNull()
     await save('Mine 1', before[1])
     await save('Other', before[0])
     await library.save({ name: 'Mine 1', board, data: '{ half' })

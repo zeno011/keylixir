@@ -3,7 +3,9 @@
 ## 1.0.2 (31 December 2026)
 
 - A backup in which a key, a lighting zone or a macro is missing is refused before anything is written, and the app says what is missing. Before, the rest was written, and the keyboard kept a mix of two profiles without a word. The same goes for the saved profile of a game: no place is borrowed for it. The backups made by the app are complete: nothing changes for them.
-- The simulated keyboard, used by the demo and the tests, answers like the real one in four more cases: precision of Rapid Trigger, release point, Mac mode and factory reset. Nothing changes with a real keyboard.
+- The keyboard only has one painting for its four profiles: what is painted in one of them shows in all of them. The app took it for a part of each profile. It now says so on the Lighting page, and asks before a profile loaded by hand changes the painted keys.
+- Games no longer change the painted keys. With several games, those of one could stay in the keyboard, or be saved in the profile of another.
+- The simulated keyboard, used by the demo and the tests, answers like the real one in five more cases: precision of Rapid Trigger, release point, Mac mode, factory reset and painted keys. Nothing changes with a real keyboard.
 
 ## 1.0.1 (31 December 2026)
 

@@ -138,6 +138,11 @@ export function sameProfile(kb: Keyboard, partly: ConstructorParameters<typeof A
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
+/** Cells that are not painted follow the effect: their colour changes all the time and means nothing. */
+const painted = (colors: c.KeyColor[]) => colors.map(({ r, g, b, custom }) => (custom ? [r, g, b] : null))
+/** What is painted in every zone, to compare two of them. The keyboard has only one painting, the same in its four profiles. */
+export const paintingOf = (b: Pick<Backup, 'areas'>) => JSON.stringify(b.areas.map(({ area, colors }) => [area.index, painted(colors)]))
+
 /** Colour correction of every zone, to compare two of them. */
 export const correctionOf = (b: Pick<Backup, 'areas'>) => JSON.stringify(b.areas.map(({ area, correction: { r, g, b } }) => [area.index, r, g, b]))
 
@@ -157,18 +162,22 @@ export function checkFits({ keys, areas, macros }: Layout, b: Backup) {
   if (lacks.macros) throw new AppError((m) => m.errors.backupNoMacros(lacks.macros))
 }
 
-/** Tells whether the backup would change the colour correction of the active profile. */
-export async function differsInCorrection(kb: Keyboard, b: Backup) {
+/** Tells whether the backup would change the colour correction of the active profile, and the painting of all of them. */
+export async function differsInColour(kb: Keyboard, b: Backup) {
   checkFits(await kb.layout(), b)
-  for (const a of b.areas) if (!same(await kb.correction(a.area.index), a.correction)) return true
-  return false
+  let correction = false, painting = false
+  for (const a of b.areas) {
+    correction ||= !same(await kb.correction(a.area.index), a.correction)
+    painting ||= !same(painted(await kb.colors(a.area)), painted(a.colors))
+  }
+  return { correction, painting }
 }
 
 /**
  * Only writes what differs from the keyboard, to spare its memory. With `keepCorrection`, the keyboard keeps its colour correction:
- * the result tells whether the one of the backup is different.
+ * the result tells whether the one of the backup is different. With `keepPainting`, it keeps what is painted, in its four profiles.
  */
-export async function restoreBackup(kb: Keyboard, b: Backup, keepCorrection = false) {
+export async function restoreBackup(kb: Keyboard, b: Backup, keepCorrection = false, keepPainting = false) {
   let aside = false
   const { check, write } = sameProfile(kb)
   // To be awaited after each reading: what differs must be written in the profile that was read. The keyboard does not always
@@ -215,9 +224,7 @@ export async function restoreBackup(kb: Keyboard, b: Backup, keepCorrection = fa
       if (keepCorrection) aside = true
       else await write(() => kb.setCorrection(i, a.correction))
     }
-    // Cells that are not painted follow the effect: their colour changes all the time and means nothing.
-    const painted = (list: c.KeyColor[]) => list.map((x) => (x.custom ? x : null))
-    if (!same(painted(was.colors), painted(a.colors))) await write(() => kb.setColors(i, a.colors))
+    if (!keepPainting && !same(painted(was.colors), painted(a.colors))) await write(() => kb.setColors(i, a.colors))
     if (!same(was.lighting, a.lighting)) await write(() => kb.setLighting(i, a.lighting))
   }
   return aside

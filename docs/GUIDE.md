@@ -16,6 +16,8 @@ The language is that of Windows. You can change it on the welcome screen or in *
 
 Choose an effect, then its brightness, speed and colour. The first colour is a rainbow and cannot be edited. To paint keys, choose the **Brush colour** and turn on **Paint**: the left button of the mouse then paints, and the right one erases. Hold it and slide for several keys at once. With the keyboard, Enter paints the key that has the focus and Delete erases it. **Paint** is off when the page opens and after a change of profile: clicking the keyboard then changes nothing. The **Painted keys** effect only lights painted keys. In the **Decor** zone, its equivalent is **Painted LEDs**.
 
+The keyboard only has **one painting for its four profiles**: what you paint or erase in one of them shows in all of them. The effect, its brightness, its speed and its colours belong to each profile.
+
 **Undo** and **Redo** (Ctrl+Z and Ctrl+Y) go back over your last changes to the lighting. A whole stroke is one step, and so is **Clear all**. A change made in the other zone brings it back on screen. Nothing is written if the lighting was changed in another way since, with Fn for example.
 
 The **Decor** zone shows the two edges of the keyboard, with 15 LEDs on each side. **Paint both sides** gives the same colour to the two LEDs that face each other; turn it off to paint one side only. The effect, brightness and speed always apply to both sides.
@@ -81,6 +83,7 @@ The keyboard has four macros, which share 112 actions: pressing a key is one act
 - **On the keyboard**: the four profiles stored in the keyboard.
 - **In the app**: your collection, on this PC. **Load** copies a profile into the active one. **Update** replaces the saved profile with the active one.
 - When the profile you load has another **colour correction**, the app asks which one to keep. The one of the keyboard is usually the right one: it decides whether white looks white.
+- When it was saved with other **painted keys**, the app asks too: using them changes the four profiles of the keyboard.
 - **Export everything** makes one file with all the saved profiles and the list of games, to move to another PC. There, **Add a file** reads it: nothing is replaced, and what is already there is skipped.
 - **Add a file** and **Import into the active profile** accept backups from the app. A `keyboard_config.json` file from the official website must be loaded on the website, which writes it to the keyboard: then save the profile in the app.
 - A backup in which something is missing (a key, a lighting zone or a macro) is refused, also for a game: nothing is written to the keyboard.
@@ -94,6 +97,8 @@ The keyboard has four macros, which share 112 actions: pressing a key is one act
 The keyboard only has four profiles, so a saved profile borrows the place of one of them during the game. The app chooses it, never the default one, and puts back what it held when the game closes. Copying takes about a second, whereas a profile already on the keyboard is active almost at once.
 
 What you change during a game is saved in its profile. If you load another profile by hand meanwhile, it only stays until the game closes.
+
+What is painted is the exception, since the four profiles share it: a game leaves it as it is, and what you paint during a game stays afterwards. The painted keys of a saved profile are only used when you load it by hand.
 
 If the app was cut short during a game, it puts everything back the next time. If that place was changed in between, on another computer for example, the app writes nothing and shows a line at the top of the page: **Choose** what to keep.
 

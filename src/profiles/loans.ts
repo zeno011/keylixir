@@ -13,7 +13,7 @@ type Content = Pick<Backup, 'keys' | 'codes' | 'macros' | 'areas'>
 
 /**
  * What the slot holds once `wanted`, which passed `checkFits`, was copied over `original`. Its colour correction is only written if it
- * was accepted: see `restoreBackup`.
+ * was accepted: see `restoreBackup`. What is painted stays the one of the keyboard: no game writes it.
  */
 export function afterCopy(original: Backup, wanted: Backup, keepCorrection: boolean): Backup {
   const own = new Map(original.areas.map((a) => [a.area.index, a.correction]))
@@ -34,7 +34,7 @@ const text = (value: unknown): string =>
 
 /**
  * Every value that a copy writes, by its place, without what the keyboard changes by itself: `release` follows `press`, `calibrated`
- * is its own, and a cell that is not painted follows the effect. A code only counts where there is a key.
+ * is its own. What is painted is left out: it belongs to no profile, see `paintingOf`. A code only counts where there is a key.
  */
 function values({ keys, codes, macros, areas }: Content) {
   const all = new Map<string, string>()
@@ -49,11 +49,10 @@ function values({ keys, codes, macros, areas }: Content) {
     add('macros', `${i}`, { repeat, mode, length: data.length })
     data.forEach((action, n) => add('macros', `${i}/${n}`, action))
   })
-  for (const { area, lighting, palette, correction: { r, g, b }, colors } of areas) {
+  for (const { area, lighting, palette, correction: { r, g, b } } of areas) {
     add('lighting', `${area.index}`, lighting)
     add('lighting', `${area.index}/palette`, palette)
     add('lighting', `${area.index}/correction`, [r, g, b])
-    colors.forEach((x, i) => add('lighting', `${area.index}/${i}`, x.custom ? x : null))
   }
   return all
 }

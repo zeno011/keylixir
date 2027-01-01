@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import * as c from './codec'
-import { createBackup, differsInCorrection, parseBackup, restoreBackup, type Backup } from './backup'
+import { createBackup, differsInColour, paintingOf, parseBackup, restoreBackup, type Backup } from './backup'
 import { Keyboard } from './keyboard'
 import { MockKeyboard } from './mock'
 import { demo, isWrite } from './protocol.setup'
@@ -240,7 +240,7 @@ describe('backup', () => {
     expect(outcomes).toEqual(Object.keys(cases).map((name) => `${name}: This backup contains invalid values. Nothing was changed. 0`))
     const b = structuredClone(good)
     b.areas[0].area.index = 5
-    await expect(differsInCorrection(kb, b)).rejects.toThrow('invalid values')
+    await expect(differsInColour(kb, b)).rejects.toThrow('invalid values')
   })
   it.each<[string, (b: Backup) => void, string]>([
     ['a key', (b) => { b.keys.splice(3, 1) }, 'incomplete: the settings of a key are missing'],
@@ -262,7 +262,7 @@ describe('backup', () => {
     port.sent = []
     await expect(restoreBackup(kb, read)).rejects.toThrow(message)
     // Before the question about the colour correction, too.
-    await expect(differsInCorrection(kb, read)).rejects.toThrow(message)
+    await expect(differsInColour(kb, read)).rejects.toThrow(message)
     expect(port.sent.filter(isWrite)).toEqual([])
   })
   it('refuses any invalid value, without cutting or replacing it', async () => {
@@ -309,6 +309,25 @@ describe('backup', () => {
     port.sent = []
     await expect(restoreBackup(kb, parseBackup(JSON.stringify(full), 'deadbeef'))).rejects.toThrow('invalid values')
     expect(port.sent.filter(isWrite)).toHaveLength(0)
+  })
+})
+
+describe('what is painted', () => {
+  it('belongs to the four profiles: a backup may leave it alone, and the app knows when it would change', async () => {
+    const { kb } = await demo()
+    const [area] = await kb.areas()
+    const plain = await createBackup(kb, 'Plain')
+    expect(await differsInColour(kb, plain)).toEqual({ correction: false, painting: false })
+    await kb.setColors(area.index, plain.areas[0].colors.map((x, i) => (i === 2 ? { r: 1, g: 2, b: 3, custom: true } : x)))
+    const painted = await createBackup(kb, 'Painted')
+    await kb.setProfile(1)
+    expect(paintingOf(await createBackup(kb, 'Other'))).toBe(paintingOf(painted))
+    expect(await differsInColour(kb, plain)).toEqual({ correction: false, painting: true })
+    await restoreBackup(kb, plain, false, true)
+    expect(paintingOf(await createBackup(kb, 'Other'))).toBe(paintingOf(painted))
+    await restoreBackup(kb, plain)
+    await kb.setProfile(0)
+    expect(paintingOf(await createBackup(kb, 'Plain'))).toBe(paintingOf(plain))
   })
 })
 

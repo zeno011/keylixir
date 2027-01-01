@@ -75,8 +75,8 @@ export const fr: Messages = {
     ],
     decor: ['Statique', 'Ondulation', 'Respiration', 'Ondulation douce', 'Éteint', 'Traînée', 'Traînée en miroir', 'Pulsation', 'Alternance', 'Remplissage', 'LED peintes'],
     effect: 'Effet', effectNumber: (n) => `Effet ${n}`, zone: 'Zone', keys: 'Touches', decorZone: (n) => (n ? `Décor ${n}` : 'Décor'),
-    painting: 'Clic gauche pour peindre, clic droit pour gommer. Glissez pour en faire plusieurs.', notPainting: 'Activez « Peindre » pour changer les couleurs.', brush: 'Couleur du pinceau', paint: 'Peindre', clear: 'Tout effacer',
-    clearTitle: 'Effacer les couleurs personnalisées ?', clearBody: 'Toutes les couleurs peintes sur cette zone seront retirées.', clearAction: 'Effacer',
+    painting: 'Clic gauche pour peindre, clic droit pour gommer. Glissez pour en faire plusieurs. La peinture est commune aux quatre profils.', notPainting: 'Activez « Peindre » pour changer les couleurs.', brush: 'Couleur du pinceau', paint: 'Peindre', clear: 'Tout effacer',
+    clearTitle: 'Effacer les couleurs personnalisées ?', clearBody: 'Toutes les couleurs peintes sur cette zone seront retirées, dans les quatre profils.', clearAction: 'Effacer',
     led: (n) => `LED ${n}`, leftSide: 'Côté gauche', rightSide: 'Côté droit', front: 'Avant', back: 'Arrière', bothSides: 'Peindre les deux côtés', options: 'Réglages', on: 'Éclairage allumé', upper: 'Éclairage supérieur', lower: 'Éclairage inférieur',
     brightness: 'Luminosité', speed: 'Vitesse', reverse: 'Inverser le sens', live: 'Aperçu en direct', liveHint: 'Affiche les couleurs du clavier en temps réel, sur toutes les pages où il apparaît. Quand il est désactivé, les couleurs sont figées.',
     colour: 'Couleur de l’effet', brushHintKey: 'Cet effet n’allume que les touches peintes : choisissez la couleur du pinceau, activez « Peindre », puis peignez-les.',
@@ -235,6 +235,10 @@ export const fr: Messages = {
     listUnreadable: 'La liste des profils enregistrés est abîmée : les profils qu’elle contenait ne peuvent pas être affichés. Rien n’a été supprimé : son texte est gardé dans le stockage local de ce navigateur, même si vous enregistrez un nouveau profil. Emplacement :',
     unreadable: (n) => `${n === 1 ? 'Un profil enregistré est illisible : il n’apparaît pas dans la liste.' : `${n} profils enregistrés sont illisibles : ils n’apparaissent pas dans la liste.`} Rien n’a été supprimé :`,
     deleted: 'Profil enregistré supprimé', savedName: (name) => `Nom du profil enregistré « ${name} »`,
+  },
+  painting: {
+    title: 'Quelles touches peintes garder ?', keep: 'Garder celles du clavier', replace: 'Utiliser celles du profil',
+    body: (name) => `« ${name} » a été enregistré avec d’autres touches ou LED peintes. Le clavier n’a qu’une seule peinture pour ses quatre profils : utiliser celle-ci les change tous.`,
   },
   balance: {
     title: 'Quelle correction des couleurs garder ?', keep: 'Garder celle du clavier', replace: 'Utiliser celle du profil', choose: 'Choisir',

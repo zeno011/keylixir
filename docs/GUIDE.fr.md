@@ -16,6 +16,8 @@ La langue est celle de Windows. Vous pouvez la changer sur l’écran d’accuei
 
 Choisissez un effet, puis sa luminosité, sa vitesse et sa couleur. La première couleur est un arc-en-ciel et ne se modifie pas. Pour peindre des touches, choisissez la **Couleur du pinceau** et activez **Peindre** : le bouton gauche de la souris peint, le droit gomme. Gardez-le enfoncé et glissez pour faire plusieurs touches d’un coup. Au clavier, Entrée peint la touche qui a le focus et Suppr l’efface. **Peindre** est désactivé quand la page s’ouvre et après un changement de profil : cliquer sur le clavier ne change alors rien. L’effet **Touches peintes** n’allume que les touches peintes. Dans la zone **Décor**, son équivalent est **LED peintes**.
 
+Le clavier n’a qu’**une seule peinture pour ses quatre profils** : ce que vous peignez ou effacez dans l’un se voit dans tous. L’effet, sa luminosité, sa vitesse et ses couleurs restent propres à chaque profil.
+
 **Annuler** et **Rétablir** (Ctrl+Z et Ctrl+Y) parcourent vos derniers changements d’éclairage. Un trait entier compte pour une étape, comme **Tout effacer**. Un changement fait dans l’autre zone la ramène à l’écran. Rien n’est écrit si l’éclairage a été changé autrement depuis, avec Fn par exemple.
 
 La zone **Décor** montre les deux bords du clavier, avec 15 LED de chaque côté. **Peindre les deux côtés** donne la même couleur aux deux LED qui se font face ; désactivez-le pour ne peindre qu’un côté. L’effet, la luminosité et la vitesse valent toujours pour les deux côtés.
@@ -81,6 +83,7 @@ Le clavier a quatre macros, qui se partagent 112 actions : appuyer sur une touch
 - **Dans le clavier** : les quatre profils stockés dans le clavier.
 - **Dans l’application** : votre collection, sur ce PC. **Charger** copie un profil dans le profil actif. **Mettre à jour** remplace le profil enregistré par le profil actif.
 - Quand le profil que vous chargez a une autre **correction des couleurs**, l’application demande laquelle garder. Celle du clavier est en général la bonne : c’est elle qui rend le blanc vraiment blanc.
+- S’il a été enregistré avec d’autres **touches peintes**, l’application le demande aussi : les utiliser change les quatre profils du clavier.
 - **Tout exporter** crée un seul fichier avec tous les profils enregistrés et la liste des jeux, pour passer à un autre PC. Là-bas, **Ajouter un fichier** le lit : rien n’est remplacé, et ce qui est déjà présent est ignoré.
 - **Ajouter un fichier** et **Importer dans le profil actif** acceptent les sauvegardes de l’application. Un fichier `keyboard_config.json` du site officiel doit être chargé sur le site, qui l’écrit dans le clavier : enregistrez ensuite le profil dans l’application.
 - Une sauvegarde à laquelle il manque quelque chose (une touche, une zone d’éclairage ou une macro) est refusée, aussi pour un jeu : rien n’est écrit dans le clavier.
@@ -94,6 +97,8 @@ Le clavier a quatre macros, qui se partagent 112 actions : appuyer sur une touch
 Le clavier n’a que quatre profils : un profil enregistré emprunte donc la place de l’un d’eux pendant le jeu. L’application choisit cette place, jamais celle du profil par défaut, et y remet ce qu’elle contenait quand le jeu se ferme. La copie prend environ une seconde, alors qu’un profil déjà dans le clavier est actif presque aussitôt.
 
 Ce que vous changez pendant un jeu est enregistré dans son profil. Si vous chargez un autre profil à la main entre-temps, il ne reste que jusqu’à la fermeture du jeu.
+
+La peinture fait exception, puisque les quatre profils la partagent : un jeu la laisse comme elle est, et ce que vous peignez pendant un jeu reste ensuite. Les touches peintes d’un profil enregistré ne servent que quand vous le chargez à la main.
 
 Si l’application a été coupée pendant un jeu, elle remet tout en place la fois suivante. Si cette place a été modifiée entre-temps, sur un autre ordinateur par exemple, l’application n’écrit rien et affiche une ligne en haut de la page : **Choisir** ce qu’il faut garder.
 

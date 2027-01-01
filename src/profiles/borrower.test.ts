@@ -6,7 +6,7 @@ import { afterLoading, mayReplace, type Answers } from './balance'
 import type { Playing } from './borrower'
 import { always, folder, game, isWrite, setup, withFolder } from './borrower.setup'
 import { differences } from './loans'
-import { correctionOf, createBackup, type Backup } from '../protocol/backup'
+import { correctionOf, createBackup, paintingOf, type Backup } from '../protocol/backup'
 
 withFolder()
 
@@ -399,6 +399,51 @@ describe('another profile loaded by hand in a borrowed slot', () => {
     port.sendReport = send
     await borrower.rest(0)
     expect(await saved(a)).toEqual(before)
+    await untouched()
+  })
+})
+
+describe('what is painted, which the four profiles share', () => {
+  it('stays as it is through several games, and goes into no saved profile', async () => {
+    const { kb, connect, borrower, library, before, a, b, one, two, playing, saved, untouched } = await setup()
+    const [area] = await kb.areas()
+    const paint = (cell: number) => before[0].areas[0].colors.map((x, i) => (i === cell ? { r: 1, g: 2, b: 3, custom: true } : x))
+    const now = async () => paintingOf(await createBackup(kb, 'x'))
+    for (const [id, name, cell] of [[a, 'Shooter', 2], [b, 'Racing', 3]] as const) {
+      const own = await saved(id)
+      own.areas[0].colors = paint(cell)
+      await library.save({ id, name, board: own.board, data: JSON.stringify(own) })
+    }
+    const files = [await saved(a), await saved(b)]
+    await kb.setColors(area.index, paint(4))
+    const mine = await now()
+    await borrower.play(one, playing(one), always)
+    expect(await now()).toBe(mine)
+    await borrower.play(two, playing(one, two), always)
+    await borrower.play(one, playing(one, two), always)
+    // Painted by the user during a game: for the whole keyboard too.
+    await kb.setColors(area.index, paint(5))
+    const later = await now()
+    await borrower.keep()
+    // The app stops there, and finds its profiles again the next time.
+    const next = await connect()
+    await next.borrower.check(() => false)
+    expect(next.borrower.view).toEqual({ loans: [], questions: [] })
+    expect(await now()).toBe(later)
+    await untouched()
+    expect([await saved(a), await saved(b)].map(paintingOf)).toEqual(files.map(paintingOf))
+  })
+  it('is not taken from the game when another setting is saved in its profile', async () => {
+    const { kb, borrower, keys, before, a, one, playing, saved, untouched } = await setup()
+    const [area] = await kb.areas()
+    const own = paintingOf(await saved(a))
+    await borrower.play(one, playing(one), always)
+    await kb.setColors(area.index, before[0].areas[0].colors.map((x, i) => (i === 5 ? { r: 1, g: 2, b: 3, custom: true } : x)))
+    await kb.setKeyCode(0, keys[30], 55)
+    await borrower.rest(0)
+    const after = await saved(a)
+    expect(after.codes.WIN![0][keys[30].row][keys[30].col]).toBe(55)
+    expect(paintingOf(after)).toBe(own)
     await untouched()
   })
 })

@@ -358,6 +358,36 @@ test('a list of programs that can no longer be read is said and recorded, then f
   await expect(app.activeProfile()).toHaveValue('0')
 })
 
+test('loading a profile with other painted keys asks first, since it changes the four profiles', async ({ app }) => {
+  const { page } = app
+  await app.connect()
+  await app.open('Profiles')
+  await saveProfile(app, 'Shooter')
+  await app.open('Lighting')
+  await page.getByRole('button', { name: 'Paint', exact: true }).click()
+  await expect(page.getByText('The four profiles share what is painted.')).toBeVisible()
+  await page.locator('[data-key="3-1"]').click()
+  await app.open('Profiles')
+  const load = async () => {
+    await section(app, 'In the app').getByRole('button', { name: 'Load' }).click()
+    await accept(app, 'Replace')
+  }
+  await load()
+  await expect(page.getByRole('dialog')).toContainText('The keyboard only has one painting for its four profiles')
+  await page.waitForTimeout(500)
+  await page.screenshot({ path: test.info().outputPath('painting.png') })
+  await accept(app, 'Keep those of the keyboard')
+  await expect(page.getByText('Profile loaded')).toBeVisible()
+  await expect(page.getByText('Profile loaded')).toHaveCount(0)
+  // Still painted: the question comes back.
+  await load()
+  await accept(app, 'Use those of the profile')
+  await expect(page.getByText('Profile loaded')).toBeVisible()
+  await expect(page.getByText('Profile loaded')).toHaveCount(0)
+  await load()
+  await expect(page.getByText('Profile loaded')).toBeVisible()
+})
+
 /** Puts the red of the colour correction of the active profile at this value. */
 async function setRed(app: TestApp, value: string) {
   await app.open('Lighting')
