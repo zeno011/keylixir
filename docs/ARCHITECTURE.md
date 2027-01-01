@@ -27,6 +27,7 @@ What a web page cannot do goes through `window.desktop`, which `electron/preload
 | `electron/startup.cjs`, `src/Crash.tsx` | What the user reads when the app cannot start, or when the page fails |
 | `electron/trouble.cjs` | Errors once the app has started: `error.log`, the message when the page is gone, and what the next start says of a message that got no answer |
 | `src/session/stopNotices.ts` | What the app says after it stopped without warning |
+| `electron/calls.cjs` | Which calls of the page are accepted: from its main frame only, with texts of a limited length |
 | `electron/page.cjs` | Which file an address of the page leads to, and what the page may load |
 | `electron/games.cjs`, `electron/windows.cjs` | Running programs and the one in front, and the list to choose a game from |
 | `electron/processes.cjs` | Names of the running programs, asked directly to Windows |
