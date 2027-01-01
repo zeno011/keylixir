@@ -51,6 +51,12 @@ describe('reports, compared byte by byte with the official software', () => {
     expect(() => c.setKeyCode(0, 0, 0, 70000)).toThrow(RangeError)
     expect(() => c.setMacroData(0, 0, [{ down: true, delay: 40000, code: 4 }])).toThrow(RangeError)
   })
+  it('reads the two systems, and takes no other value for one of them', () => {
+    const answer = (value: number) => c.packet(2, 4, 1, value)
+    expect(c.parseSystem(answer(0))).toBe('WIN')
+    expect(c.parseSystem(answer(1))).toBe('MAC')
+    for (let value = 2; value < 256; value++) expect(() => c.parseSystem(answer(value))).toThrow(`Invalid system: ${value}`)
+  })
   it('refuses a profile, rate, system, layer, key or priority that does not exist', async () => {
     const { port, kb } = await demo()
     for (const i of [-1, 4, 1.5, NaN]) await expect(kb.setProfile(i)).rejects.toThrow('Invalid profile')
