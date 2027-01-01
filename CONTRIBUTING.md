@@ -64,6 +64,25 @@ To add a language:
 2. Add it to `src/i18n/index.ts`.
 3. Run `npm run screenshots -- some-folder xx` and check that nothing is cut off.
 
+## Before a pull request
+
+Always:
+
+- [ ] `npm run lint`, `npm run build` and `npm test` pass. GitHub runs them again on the pull request, on Ubuntu and Windows.
+- [ ] A test fails without the change and passes with it, unless only texts or documentation change. See [Which test to write](#which-test-to-write).
+- [ ] `CHANGELOG.md` has a line under the next version if users will notice the change. The version itself is raised at the release, for several changes at once.
+
+Depending on the change:
+
+| It touches | Also needed |
+|---|---|
+| A page, the window, the tray icon, or anything in `electron/` | `npm run test:e2e` on a Windows PC |
+| The order, timing or content of what is read from or written to the keyboard | The points concerned of the [list below](#test-on-a-real-keyboard), on a real keyboard |
+| A visible text | Both languages, see [Texts and languages](#texts-and-languages) |
+| A command of the keyboard | `docs/PROTOCOL.md` |
+
+Without a Windows PC or the keyboard, open the pull request all the same and say what you could not check: it will be done before the merge or the release.
+
 ## Test on a real keyboard
 
 The simulated keyboard does not imitate the firmware: it never restarts and saves at once. Before a release, save the four profiles in the app and export them, then check on a profile that does not matter:
