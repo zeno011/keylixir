@@ -83,6 +83,7 @@ The keyboard has four macros, which share 112 actions: pressing a key is one act
 - When the profile you load has another **colour correction**, the app asks which one to keep. The one of the keyboard is usually the right one: it decides whether white looks white.
 - **Export everything** makes one file with all the saved profiles and the list of games, to move to another PC. There, **Add a file** reads it: nothing is replaced, and what is already there is skipped.
 - **Add a file** and **Import into the active profile** accept backups from the app. A `keyboard_config.json` file from the official website must be loaded on the website, which writes it to the keyboard: then save the profile in the app.
+- A backup in which something is missing (a key, a lighting zone or a macro) is refused, also for a game: nothing is written to the keyboard.
 
 ### Games
 

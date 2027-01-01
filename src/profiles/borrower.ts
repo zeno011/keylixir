@@ -3,7 +3,7 @@ import type { LibraryStorage, SavedProfile } from '../desktop'
 import { AppError } from '../i18n'
 import { serialize } from './files'
 import { afterCopy, atConnection, chooseSlot, differences, readLoan, type Loan, type LoanStorage, type Part, type StoredLoan } from './loans'
-import { correctionOf, createBackup, parseBackup, restoreBackup, type Backup } from '../protocol/backup'
+import { checkFits, correctionOf, createBackup, parseBackup, restoreBackup, type Backup } from '../protocol/backup'
 import type { Keyboard } from '../protocol/keyboard'
 
 /** For the simulated keyboard, which forgets everything too. */
@@ -209,6 +209,8 @@ export class Borrower {
     let wanted = await read()
     const { system } = await this.kb.settings()
     if (!wanted.codes[system]) throw new AppError((m) => m.errors.backupOtherSystem(system === 'MAC' ? 'Mac' : 'Windows'))
+    // Before a slot is chosen: nothing is borrowed for a profile that will be refused.
+    checkFits(await this.kb.layout(), wanted)
     const { names } = await this.kb.profiles()
     const lent = [...this.loans.values()].flatMap(({ slot, state }) => (state ? [{ slot, saved: state.saved }] : []))
     const slots = (list: Game[]) => list.map(slotOf).filter((slot) => slot !== null)

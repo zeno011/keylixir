@@ -12,23 +12,19 @@ export type Part = 'keys' | 'sensitivity' | 'advanced' | 'macros' | 'lighting'
 type Content = Pick<Backup, 'keys' | 'codes' | 'macros' | 'areas'>
 
 /**
- * What the slot holds once `wanted` was copied over `original`. Only the keys of the saved profile are written, and its colour
- * correction only if it was accepted: see `restoreBackup`.
+ * What the slot holds once `wanted`, which passed `checkFits`, was copied over `original`. Its colour correction is only written if it
+ * was accepted: see `restoreBackup`.
  */
 export function afterCopy(original: Backup, wanted: Backup, keepCorrection: boolean): Backup {
-  const keys = new Map(wanted.keys.map((k) => [keyId(k), k]))
-  const areas = new Map(wanted.areas.map((a) => [a.area.index, a]))
+  const own = new Map(original.areas.map((a) => [a.area.index, a.correction]))
   return {
     ...original,
     profile: wanted.profile,
     // Those of the mode the keyboard is in: the only ones that can be written, and read again.
     codes: Object.fromEntries(Object.entries(original.codes).map(([system, grid]) => [system, wanted.codes[system as System] ?? grid])),
-    keys: original.keys.map((k) => keys.get(keyId(k)) ?? k),
-    macros: original.macros.map((m, i) => wanted.macros[i] ?? m),
-    areas: original.areas.map((a) => {
-      const copied = areas.get(a.area.index)
-      return copied ? { ...copied, correction: keepCorrection ? a.correction : copied.correction } : a
-    }),
+    keys: wanted.keys,
+    macros: wanted.macros,
+    areas: wanted.areas.map((a) => ({ ...a, correction: (keepCorrection && own.get(a.area.index)) || a.correction })),
   }
 }
 
