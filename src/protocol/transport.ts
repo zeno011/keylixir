@@ -2,6 +2,7 @@
 import identities from '../../electron/identities.json'
 import { AppError } from '../i18n'
 import { REPORT_SIZE } from './codec'
+import { attemptsOf } from './repeat'
 import { wait } from '../wait'
 
 export const FILTER = { vendorId: 0x1ca6, productId: 0x3925, usagePage: 0xffb0, usage: 1 }
@@ -148,7 +149,7 @@ export class Transport {
   }
 
   /**
-   * Calls are queued: the keyboard handles one command at a time. `guard` runs just before each sending, once the wait is over,
+   * Calls are queued: the keyboard handles one command at a time. `attempts` is the most that is allowed: see repeat.ts. `guard` runs just before each sending, once the wait is over,
    * and refuses it by throwing: nothing is then sent.
    */
   request(data: Uint8Array, attempts = this.attempts, guard?: () => void, timeout = this.timeout): Promise<Uint8Array> {
@@ -184,7 +185,8 @@ export class Transport {
     return run
   }
 
-  private async exchange(data: Uint8Array, attempts: number, timeout = this.timeout, guard?: () => void): Promise<Uint8Array> {
+  private async exchange(data: Uint8Array, most: number, timeout = this.timeout, guard?: () => void): Promise<Uint8Array> {
+    const attempts = attemptsOf(data, most)
     let failure: AppError = new TimeoutError(data)
     for (let i = 0; i < attempts; i++) {
       if (this.closed) throw new ClosedError()

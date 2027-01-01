@@ -9,7 +9,10 @@ Description drawn from how the official website works and from measurements on a
 - HID collection: usage page `0xFFB0`, usage `1`, report ID `0`, 64-byte reports.
 - Byte 0: family. Byte 1: subcommand. The answer repeats both. That of `5, 1` also repeats the zone and the block (bytes 2 and 3). That of `2, 3` repeats the operation (byte 2) and, for a name, the profile (byte 3); checked on the keyboard for the five operations.
 - The other readings, measured on the keyboard (more than 4000 questions): `3, 1`, `3, 6`, `4, 1`, `4, 3`, `5, 3`, `6, 1` and `7, 3` repeat bytes 2 and 3; `3, 5`, `7, 1` and all those of family 2 repeat byte 2; `16, 1` repeats nothing more. Answers take 0.6 ms (median), 7.3 ms at most. What the writes repeat has not been measured.
-- One command at a time. Without an answer within a second, the app tries again, three times at most.
+- One command at a time. Without an answer within a second, the app tries again, three times at most, if the command allows it. The keyboard may have done what it was asked, and only its answer be lost. `src/protocol/repeat.ts` classes every command:
+  - **Readings**, and **settings of the whole keyboard** or of a profile they name (active profile, profile name, system, polling rate, gamepad mode, calibration): sent again at once. They set a value, so twice is the same as once.
+  - **Writes in the active profile** (keys, performance, lighting, advanced functions, macros, and also `2, 13` and `2, 16`, as nobody has checked whether the profiles share them): the active profile is read first, and nothing is sent again if it has changed.
+  - **Factory reset**: sent once only.
 - Little-endian integers, distances in µm, colours in blue, green, red order.
 - Matrix of 6 rows and 21 columns, four layers.
 

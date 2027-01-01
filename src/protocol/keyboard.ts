@@ -1,5 +1,6 @@
 import { AppError, text } from '../i18n'
 import * as c from './codec'
+import { repeatOf } from './repeat'
 import { ClosedError, SEND_REST, SendError, TimeoutError, type Transport } from './transport'
 import { wait } from '../wait'
 
@@ -116,7 +117,11 @@ export class Keyboard {
     }
   }
   private send = async (p: Uint8Array) => {
-    if (this.guard) await this.sendGuarded(p, this.guard)
+    const { generation } = this
+    // Nobody checks it: at least, it must not be sent again in another profile.
+    const same = () => { if (this.generation !== generation) throw new AppError((m) => m.errors.editMoved) }
+    const guard = this.guard ?? (repeatOf(p) === 'profile' ? same : null)
+    if (guard) await this.sendGuarded(p, guard)
     else await this.t.request(p)
     this.lastWrite = performance.now()
   }
@@ -415,7 +420,7 @@ export class Keyboard {
   }
 
   /**
-   * One attempt only: it cannot be undone. The keyboard answers once it has erased everything, without leaving the USB bus.
+   * Never sent again (see repeat.ts): it cannot be undone. The keyboard answers once it has erased everything, without leaving the USB bus.
    * Without this answer, whatever the reason, the reset may be incomplete.
    */
   factoryReset = () => this.t.request(c.factoryReset(), 1, undefined, RESET_TIMEOUT)
