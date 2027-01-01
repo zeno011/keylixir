@@ -72,16 +72,17 @@ export const signature = (g: Game) => JSON.stringify([g.exe, g.target])
 
 /**
  * Copies a saved profile into the active one, and gives it the same name. Its colour correction `value` is only
- * written if `replaces` accepts it; `aside` tells that it was different and left out. Fails if Fn changes the profile.
+ * written if `replaces` accepts it; `aside` tells that it was different and left out. What is painted changes in the four profiles,
+ * unless `keepPainting`. Fails if Fn changes the profile.
  */
-export async function loadSaved(kb: Keyboard, data: string, name: string, replaces: (value: string) => boolean = () => true) {
+export async function loadSaved(kb: Keyboard, data: string, name: string, replaces: (value: string) => boolean = () => true, keepPainting = false) {
   const { check } = sameProfile(kb)
   const backup = parseBackup(data, (await kb.info()).boardId)
   const { names, current } = await kb.profiles()
   // The user agreed to replace the profile that was active then, not the one that has just taken its place.
   check()
   const value = correctionOf(backup)
-  const aside = await restoreBackup(kb, backup, !replaces(value))
+  const aside = await restoreBackup(kb, backup, !replaces(value), keepPainting)
   if (names[current] !== name) await kb.renameProfile(current, name)
   return { value, aside }
 }

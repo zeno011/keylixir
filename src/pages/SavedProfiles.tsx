@@ -6,7 +6,7 @@ import { isWholeList } from '../profiles/library'
 import { Button, Empty, Link } from '../liquid'
 import { createBackup, parseBackup, sameProfile } from '../protocol/backup'
 import { useStore } from '../state'
-import { useBalanceChoice } from './balance'
+import { useColourChoice } from './balance'
 import { FileButton, NameField } from '../ui/ui'
 import { parseCollection } from '../profiles/collection'
 import { useCollection } from './collection'
@@ -16,7 +16,7 @@ import { useSaveAll } from './saveAll'
 export function SavedProfiles() {
   const m = useText()
   const { kb, info, profiles, library, automation, setAutomation, balance, loans, run, read, change, confirm, notify } = useStore()
-  const chooseBalance = useBalanceChoice()
+  const chooseColours = useColourChoice()
   const saveAll = useSaveAll()
   const { exportAll, add } = useCollection()
   const current = profiles.names[profiles.current]
@@ -41,8 +41,8 @@ export function SavedProfiles() {
     if (!(await confirm(m.profiles.replaceTitle, m.profiles.replaceBody(current, p.name), m.profiles.replaceAction))) return
     await read(async () => {
       const data = await library.read(p.id)
-      const use = await chooseBalance({ ...parseBackup(data, board), profile: p.name })
-      if (use && await change(() => loans.replace(async () => { check(); await loadSaved(kb, data, p.name, () => use === 'profile') }), m.profiles.writing)) notify(m.profiles.loaded)
+      const keep = await chooseColours({ ...parseBackup(data, board), profile: p.name })
+      if (keep && await change(() => loans.replace(async () => { check(); await loadSaved(kb, data, p.name, () => !keep.keepCorrection, keep.keepPainting) }), m.profiles.writing)) notify(m.profiles.loaded)
     })
   }
   const update = async (p: SavedProfile) => {

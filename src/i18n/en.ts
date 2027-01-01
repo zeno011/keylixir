@@ -76,8 +76,8 @@ export const en = {
     ],
     decor: ['Static', 'Ripple', 'Breathing', 'Soft ripple', 'Off', 'Trail', 'Mirrored trail', 'Pulse', 'Alternating', 'Filling', 'Painted LEDs'],
     effect: 'Effect', effectNumber: (n: number) => `Effect ${n}`, zone: 'Zone', keys: 'Keys', decorZone: (n?: number) => (n ? `Decor ${n}` : 'Decor'),
-    painting: 'Left click to paint, right click to erase. Hold and slide for several.', notPainting: 'Turn on “Paint” to change the colours.', brush: 'Brush colour', paint: 'Paint', clear: 'Clear all',
-    clearTitle: 'Clear the custom colours?', clearBody: 'Every colour painted on this zone will be removed.', clearAction: 'Clear',
+    painting: 'Left click to paint, right click to erase. Hold and slide for several. The four profiles share what is painted.', notPainting: 'Turn on “Paint” to change the colours.', brush: 'Brush colour', paint: 'Paint', clear: 'Clear all',
+    clearTitle: 'Clear the custom colours?', clearBody: 'Every colour painted on this zone will be removed, in the four profiles.', clearAction: 'Clear',
     led: (n: number) => `LED ${n}`, leftSide: 'Left side', rightSide: 'Right side', front: 'Front', back: 'Back', bothSides: 'Paint both sides', options: 'Options', on: 'Lighting on', upper: 'Upper lighting', lower: 'Lower lighting',
     brightness: 'Brightness', speed: 'Speed', reverse: 'Reverse direction', live: 'Live preview', liveHint: 'Shows the colours of the keyboard in real time, on every page where it appears. Turned off, they are shown without movement.',
     colour: 'Effect colour', brushHintKey: 'This effect only lights painted keys: choose the brush colour, turn on “Paint”, then paint them.',
@@ -236,6 +236,10 @@ export const en = {
     listUnreadable: 'The list of saved profiles is damaged, so the profiles it held cannot be shown. Nothing was deleted: its text is kept in the local storage of this browser, even if you save a new profile. Place:',
     unreadable: (n: number) => `${n === 1 ? 'A saved profile cannot be read, so it is not in the list.' : `${n} saved profiles cannot be read, so they are not in the list.`} Nothing was deleted:`,
     deleted: 'Saved profile deleted', savedName: (name: string) => `Name of saved profile “${name}”`,
+  },
+  painting: {
+    title: 'Which painted keys do you want?', keep: 'Keep those of the keyboard', replace: 'Use those of the profile',
+    body: (name: string) => `“${name}” was saved with other painted keys or LEDs. The keyboard only has one painting for its four profiles: using this one changes all of them.`,
   },
   balance: {
     title: 'Which colour correction do you want?', keep: 'Keep the one of the keyboard', replace: 'Use the one of the profile', choose: 'Choose',
