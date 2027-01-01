@@ -2,6 +2,7 @@
 
 ## 1.0.2 (31 December 2026)
 
+- When the keyboard announces a mode that is neither Windows nor Mac, the app stops instead of taking it for Windows.
 - The simulated keyboard, used by the demo and the tests, answers like the real one in four more cases: precision of Rapid Trigger, release point, Mac mode and factory reset. Nothing changes with a real keyboard.
 
 ## 1.0.1 (31 December 2026)
