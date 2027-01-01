@@ -45,7 +45,7 @@ Read the [rules to know](docs/ARCHITECTURE.md#rules-to-know-before-changing-anyt
 
 To add a setting:
 
-1. Encode and decode it in `codec.ts`, with a test that compares the bytes.
+1. Encode and decode it in `codec.ts`, with a test that compares the bytes, and say in `repeat.ts` whether it may be sent again.
 2. Add the operation to `keyboard.ts`: `send`, or `sendAfterSave` if it changes profile or restarts the keyboard.
 3. Simulate the answer in `mock.ts`.
 4. Add the field to `backup.ts` if it belongs to the profile. If the format becomes incompatible, increase `version` and keep accepting the old one.

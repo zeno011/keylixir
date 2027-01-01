@@ -90,6 +90,7 @@ What a web page cannot do goes through `window.desktop`, which `electron/preload
 | `src/protocol/keyboard.ts` | Operations on the keyboard |
 | `src/protocol/keycodes.ts` | Groups of key codes, and the names that are the same in every language |
 | `src/protocol/sizes.ts` | Width, height and travel of the keys |
+| `src/protocol/repeat.ts` | Which commands may be sent again when their answer does not come |
 | `src/protocol/backup.ts` | Saving, checking and restoring a profile |
 | `src/protocol/mock.ts` | Simulated keyboard, for the demo and the tests |
 
