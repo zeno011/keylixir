@@ -3,16 +3,19 @@ import { calm, restyled } from '../liquid'
 
 /* Icons, and the small glasses that show a level or a colour. */
 
-/** Icons of the menu. Each is centred in its square of 24 and goes from 2.5 to 21.5 in height, so that they line up. */
+/**
+ * Icons of the menu: the workshop of an alchemist. Each is centred in its square of 24 and goes from 2.5 to 21.5 in height, so that they
+ * line up. What is `wet` has the colours of the liquid, and `ink` is drawn on it.
+ */
 const ICONS = {
-  bulb: <><path d="M9 17.5v-1.2c0-1.2-.6-2-1.5-2.9a6.4 6.4 0 1 1 9 0c-.9.9-1.5 1.7-1.5 2.9v1.2z" /><path d="M12 17.5v-5M9.8 10.5l2.2 2 2.2-2M10 21.5h4" /></>,
-  molecule: <><circle cx="6" cy="5" r="2.5" /><circle cx="18" cy="5" r="2.5" /><circle cx="12" cy="11.5" r="2.5" /><circle cx="12" cy="20" r="1.5" /><path d="m7.8 6.8 2.4 2.8M16.2 6.8l-2.4 2.8M12 14v4.5" /></>,
-  dropper: <><path d="m13 5 1.8-1.8a2.5 2.5 0 0 1 3.5 0l1.5 1.5a2.5 2.5 0 0 1 0 3.5L18 10M11.5 3.5l8 8" /><path d="m13 6.5-7.5 7.5v3.5H9l7.5-7.5" /><path d="M3.5 21.5h.01" /></>,
-  roundFlask: <><path d="M9.5 2.5h5M10.5 2.5v6.2a6.5 6.5 0 1 0 3 0V2.5" /><path d="M5.7 15h12.6M10 18h.01M13.5 17.5h.01" /></>,
-  cylinder: <><path d="M7.25 2.5h7.5l1.5 1.5M8.75 2.5v19M15.25 4v17.5M6.25 21.5h11.5M12.25 8h3M12.25 12h3M12.25 16h3" /></>,
-  tubes: <><path d="M3.5 2.5h5M4.5 2.5V17a1.5 1.5 0 0 0 3 0V2.5M9.5 2.5h5M10.5 2.5V17a1.5 1.5 0 0 0 3 0V2.5M15.5 2.5h5M16.5 2.5V17a1.5 1.5 0 0 0 3 0V2.5" /><path d="M2 9.5h20M2 21.5h20" /></>,
-  scales: <><path d="M12 2.5v19M7.5 21.5h9M4.5 6.5h15" /><path d="M5.5 6.5 2.5 14h6zM18.5 6.5l-3 7.5h6z" /><path d="M2.5 14a3 3 0 0 0 6 0M15.5 14a3 3 0 0 0 6 0" /></>,
-  flask: <><path d="M9 2.5h6M10 2.5V9l-5.3 9.5a2 2 0 0 0 1.7 3h11.2a2 2 0 0 0 1.7-3L14 9V2.5" /><path d="M7 14.5h10" /></>,
+  sun: <><g className="wet"><circle cx="12" cy="12" r="4.8" /></g><path d="M12 12h.01M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5 5.6q1.8-.5 2.2 1.5M19 5.6q-1.8-.5-2.2 1.5M5 18.4q1.8.5 2.2-1.5M19 18.4q-1.8.5-2.2-1.5" /></>,
+  circle: <><g className="wet"><circle cx="12" cy="12" r="2.9" /></g><circle cx="12" cy="12" r="9.5" /><path d="M12 2.5 20.2 16.8H3.8z" /></>,
+  drop: <><g className="wet"><path d="M12 2.5c2.6 3.3 4 5.4 4 7.6a4 4 0 0 1-8 0c0-2.2 1.4-4.3 4-7.6z" /></g><path d="M7.3 17.2q4.7 2 9.4 0M3.5 18.4q8.5 6.2 17 0" /></>,
+  stone: <><g className="wet"><path d="M12 2.5 18.5 7.5 17 18l-5 3.5L7 18 5.5 7.5z" /></g><path d="M5.5 7.5 12 10.2l6.5-2.7M12 10.2v11.3" /></>,
+  scales: <><g className="wet"><path d="M2.5 14h6a3 3 0 0 1-6 0zM15.5 14h6a3 3 0 0 1-6 0z" /></g><path d="M12 2.5v19M7.5 21.5h9M4.5 6.5h15M5.5 6.5 2.8 14M5.5 6.5 8.2 14M18.5 6.5 15.8 14M18.5 6.5l2.7 7.5" /></>,
+  scroll: <><g className="wet"><path d="M6.5 5A2.5 2.5 0 0 1 9 2.5h10A2.5 2.5 0 0 0 16.5 5v13.5h-10z" /></g><path d="M16.5 7h5V5A2.5 2.5 0 0 0 19 2.5M2.5 18.5h11.3v.5a2.5 2.5 0 0 0 2.5 2.5H5A2.5 2.5 0 0 1 2.5 19zM16.3 21.5q2.2-.5 .2-3" /><path className="ink" d="M9.5 8h4M9.5 11.3h4M9.5 14.6h2.2" /></>,
+  potion: <><g className="wet"><path d="M5.8 14.08q3.1-1.6 6.2 0t6.2 0a6.3 6.3 0 1 1-12.4 0z" /></g><path d="M8.8 6.3h6.4M10.2 6.5v2.66a6.3 6.3 0 1 0 3.6 0V6.5M10.5 2.5h3l-.3 3.6h-2.4z" /></>,
+  mortar: <><g className="wet"><path d="M3.8 11h16.4c0 4.2-2 6.8-4.8 7.8H8.6C5.8 17.8 3.8 15.2 3.8 11z" /></g><path d="M8 21.5h8M12 18.8v2.7M12.3 10.8l4.8-7.5a1.5 1.5 0 0 1 2.6 1.6L16 10.8" /></>,
 }
 export type IconName = keyof typeof ICONS
 export const Icon = ({ name }: { name: IconName }) => (
@@ -76,6 +79,7 @@ export function PageDye({ profile }: { profile: number }) {
   }, [profile])
   return <svg ref={view} className="dyes" width="0" height="0" aria-hidden="true">
     <linearGradient id="dye-page"><stop stopColor="var(--wave-a)" /><stop offset="1" stopColor="var(--wave-b)" /></linearGradient>
+    <linearGradient id="dye-icon" gradientUnits="userSpaceOnUse" x1="3" y1="4" x2="21" y2="20"><stop stopColor="var(--wave-a)" /><stop offset="1" stopColor="var(--wave-b)" /></linearGradient>
   </svg>
 }
 

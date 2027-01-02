@@ -151,7 +151,12 @@ input[type='checkbox']:checked::after { translate: 0 0; }
 nav { position: relative; isolation: isolate; display: flex; align-items: center; margin-inline: auto; --liquid-a: var(--wave-a); --liquid-b: var(--wave-b); }
 nav .liquid-view { fill: url(#dye-page); }
 nav button { position: relative; height: 50px; background: none; border: 0; padding: 3px 11px 0; color: var(--muted); display: grid; justify-items: center; align-content: center; gap: 3px; font-size: 13px; }
-.icon { width: 22px; height: 22px; transition: rotate 0.35s var(--spring), translate 0.35s var(--spring); }
+.icon { width: 24px; height: 24px; transition: rotate 0.35s var(--spring), translate 0.35s var(--spring); }
+.icon .wet { fill: url(#dye-icon); fill-opacity: 0.8; stroke: url(#dye-icon); }
+.icon .ink { stroke: var(--bg); }
+/* On the liquid of the open page, its colours would not be seen. */
+nav button[data-lit] .icon .wet { fill: currentColor; fill-opacity: 0.22; stroke: currentColor; }
+nav button[data-lit] .icon .ink { stroke: currentColor; }
 nav button:hover .icon { rotate: -8deg; translate: 0 -1px; }
 nav button:hover:not([aria-current]) { background: var(--shade); color: var(--text); }
 nav button[aria-current] { color: var(--text); }
