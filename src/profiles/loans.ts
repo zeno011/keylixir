@@ -1,3 +1,4 @@
+import { text as messages } from '../i18n'
 import { parseBackup, type Backup } from '../protocol/backup'
 import type { System } from '../protocol/codec'
 import { LAYERS, keyId } from '../protocol/keyboard'
@@ -136,6 +137,26 @@ export function atConnection({ original, state }: Loan, now: Content, running: b
     default: return 'ask'
   }
 }
+
+/** What is not as expected in a slot, for the question to the user. */
+export const changedParts = ({ state }: Loan, original: Backup, now: Content) =>
+  differences(now, state?.state === 'placed' ? state.placed : original)
+
+/** Instead of a saved profile: what the slot holds belongs to none. */
+export const NOBODY = ''
+
+/** The name that the keyboard gives to a slot, in English whatever the language, or the one shown when it gives none. */
+export const isFactoryName = (name: string, slot: number) => [`Profile ${slot + 1}`, messages().profiles.fallback(slot + 1)].includes(name)
+
+/** Name of a saved profile in the slot that it borrows. Never the factory one: `wasReset` depends on it. */
+export const nameInSlot = (slot: number, name: string) => (isFactoryName(name, slot) ? messages().loans.copyName(name) : name)
+
+/**
+ * Whether the keyboard was reset since the copy, with Fn + Esc for example. It does not say so, and its factory settings would pass for
+ * changes made by the user, then replace the saved profile. Only a reset gives its factory name back to a slot: Fn changes no name.
+ */
+export const wasReset = ({ slot, state }: Loan, name: string, now: Content) =>
+  state?.state === 'placed' && state.saved !== NOBODY && isFactoryName(name, slot) && differences(now, state.placed).length > 0
 
 export interface Parties {
   /** Number of slots in the keyboard. */

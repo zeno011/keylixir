@@ -7,6 +7,9 @@
 - The title bar of Windows is gone: the top of the window has the colour of the app, and keeps the buttons of Windows. Drag it to move the window.
 - The icons of the menu come from the workshop of an alchemist, filled with the colours of the theme.
 - The Profiles page is simpler: only the main actions stay in sight, and the others are in menus with three dots. “Update” is now “Replace with the active profile”.
+- A factory reset with the keys of the keyboard (Fn + Esc) during a game no longer replaces the saved profile of this game: when the game closed, the factory settings were saved in it without a word. The app now leaves it as it was, and asks what the borrowed place should hold.
+- Changing profile with Fn at the very moment a game starts or closes can no longer overwrite the profile just chosen. It took a press within a few thousandths of a second. The app now stops and says so.
+- A saved profile that has the same name as the place it borrows, “Profile 2” for example, shows as “Profile 2 (copy)” on the keyboard during the game.
 - Nine lighting effects have a new name, in both languages. The effects themselves and your profiles do not change.
 
 ## 1.0.2 (1 January 2027)

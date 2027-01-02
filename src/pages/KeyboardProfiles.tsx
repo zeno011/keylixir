@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { Reagent } from '../ui/glassware'
 import { download, serialize } from '../profiles/files'
+import { nameInSlot } from '../profiles/loans'
 import { useText } from '../i18n'
 import { Button, Pour, Sign } from '../liquid'
 import { createBackup, parseBackup, restoreBackup, sameProfile } from '../protocol/backup'
@@ -36,9 +37,11 @@ export function KeyboardProfiles() {
     run(async () => {
       // The name of a borrowed profile goes away with it: the saved one is what the user means.
       const lent = loans.lent.find((l) => l.slot === i)
-      if (lent && library.profiles.some((p) => p.id === lent.saved)) await library.rename(lent.saved, name)
-      await kb.renameProfile(i, name)
-      patch({ profiles: { ...profiles, names: profiles.names.map((n, j) => (j === i ? name : n)) } })
+      const follows = lent && library.profiles.some((p) => p.id === lent.saved)
+      if (follows) await library.rename(lent.saved, name)
+      const here = follows ? nameInSlot(i, name) : name
+      await kb.renameProfile(i, here)
+      patch({ profiles: { ...profiles, names: profiles.names.map((n, j) => (j === i ? here : n)) } })
     }, m.profiles.renamed)
 
   return (

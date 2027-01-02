@@ -127,6 +127,8 @@ The keyboard holds four profiles. A profile saved in the app therefore borrows t
 
 - **What the slot held is on the disk before the first write**, and is only deleted once it was read again in the keyboard. A cut at any moment is caught up at the next connection, before any game may change anything.
 - **What is not recognised is never overwritten.** If the slot was changed elsewhere meanwhile, the page asks the user, without a window over the game.
+- **A slot is written to only while it stays active since the app chose it** (`enter`), also while something is saved on the disk in between: Fn may change the profile at that moment.
+- **A factory reset is not a change made by the user.** The keyboard does not announce one made with its own keys. It is recognised by the name of the slot: a reset gives back the factory one, which no copy leaves there (`nameInSlot`, `wasReset`).
 - **Changes made during a game belong to its saved profile.** They are saved 2 s after the last one, and once more before the original comes back, for those made with Fn. A colour correction that was left out is not one of them, nor is another profile that the user loads by hand.
 - **What is painted is never written nor compared.** The four profiles of the keyboard share it, see [PROTOCOL.md](PROTOCOL.md): one game would change it for the others, and it would then pass for a change made by the user. The saved profile keeps its own, for a loading by hand.
 - **The slots are given back** when the last game closes, when the user leaves the keyboard or the app (10 s at most), and before the saved profile is deleted or the key mode changes: only the keys of the current mode can be written.

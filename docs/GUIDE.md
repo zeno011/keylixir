@@ -100,7 +100,7 @@ What you change during a game is saved in its profile. If you load another profi
 
 What is painted is the exception, since the four profiles share it: a game leaves it as it is, and what you paint during a game stays afterwards. The painted keys of a saved profile are only used when you load it by hand.
 
-If the app was cut short during a game, it puts everything back the next time. If that place was changed in between, on another computer for example, the app writes nothing and shows a line at the top of the page: **Choose** what to keep.
+If the app was cut short during a game, it puts everything back the next time. If that place was changed in between, on another computer for example, the app writes nothing and shows a line at the top of the page: **Choose** what to keep. The same goes for a keyboard reset with **Fn + Esc** during a game: the saved profile of the game stays as it was.
 
 The app has to be running, in a window or [next to the clock](#while-the-app-is-out-of-sight).
 

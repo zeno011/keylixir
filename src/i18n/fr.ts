@@ -252,7 +252,7 @@ export const fr: Messages = {
   loans: {
     title: (name) => `Que doit contenir « ${name} » ?`, copyName: (name) => `${name} (copie)`,
     waiting: (name) => `Un jeu avait emprunté la place de « ${name} » dans le clavier, et elle contient maintenant autre chose.`,
-    body: (name, guest, parts) => `Un jeu a emprunté cette place${guest ? ` pour « ${guest} »` : ''} et n’a pas pu la rendre. Elle a été modifiée depuis, peut-être avec Fn ou sur un autre ordinateur${parts ? ` : ${parts}` : ''}. Rien n’a été écrit. Si vous gardez ce qui s’y trouve, « ${name} » est d’abord enregistré dans l’application.`,
+    body: (name, guest, parts) => `Un jeu a emprunté cette place${guest ? ` pour « ${guest} »` : ''} et n’a pas pu la rendre. Elle a été modifiée depuis, peut-être par une réinitialisation, avec Fn ou sur un autre ordinateur${parts ? ` : ${parts}` : ''}. Rien n’a été écrit. Si vous gardez ce qui s’y trouve, « ${name} » est d’abord enregistré dans l’application.`,
     lost: 'Un jeu a emprunté cette place et n’a pas pu la rendre, et ce qu’elle contenait avant est perdu. L’application la laissera telle quelle.',
     original: (name) => `Remettre « ${name} »`, here: 'Garder ce qui s’y trouve',
     back: (name) => `« ${name} » est revenu`, kept: (name) => `Gardé. L’ancien profil est dans l’application : « ${name} »`, left: 'Le profil reste tel quel',
