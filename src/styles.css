@@ -136,7 +136,9 @@ input[type='checkbox']:checked::after { translate: 0 0; }
 ::-webkit-scrollbar-thumb { border: 4px solid transparent; border-radius: 6px 6px 9px 9px; background: var(--over) padding-box; }
 ::-webkit-scrollbar-thumb:is(:hover, :active) { background: linear-gradient(var(--liquid-a), var(--liquid-b)) padding-box; }
 
-.shell { height: 100vh; overflow-y: auto; scrollbar-gutter: stable; }
+/* Title bar of the window, under the buttons of Windows. It has no height in a browser. */
+.strip { position: sticky; top: 0; z-index: 6; height: env(titlebar-area-height, 0px); background: var(--bg); -webkit-app-region: drag; }
+.shell { height: calc(100vh - env(titlebar-area-height, 0px)); overflow-y: auto; scrollbar-gutter: stable; }
 /* The bar shares the width of the content: its edges line up with those of the keyboard. */
 .bar { position: sticky; top: 0; z-index: 4; display: flex; align-items: stretch; gap: 20px; height: 68px; padding-inline: max(28px, calc((100% - 1180px) / 2)); background: var(--bg); border-bottom: 1px solid var(--line); }
 /* The letters stand on the same line as the names of the pages. */
@@ -478,7 +480,7 @@ dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 20px; margin: 0; }
 dt { color: var(--muted); }
 dd { margin: 0; }
 
-.welcome { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: 18px; max-width: 720px; margin: auto; padding: 24px; }
+.welcome { min-height: calc(100vh - env(titlebar-area-height, 0px)); display: flex; flex-direction: column; justify-content: center; gap: 18px; max-width: 720px; margin: auto; padding: 24px; }
 .silhouette { position: relative; aspect-ratio: 19.5 / 6.5; margin-bottom: 22px; }
 .silhouette i { position: absolute; padding: 2px; }
 .silhouette i::before, .silhouette i::after { content: ''; position: absolute; inset: 2px; border-radius: 4px; background: var(--face); box-shadow: inset 0 -3px 0 var(--skirt); }

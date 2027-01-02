@@ -62,6 +62,8 @@ const background = createBackground(getWindow, showWindow, away)
 function createWindow() {
   const win = new BrowserWindow({
     width: 1280, height: 860, minWidth: 1040, minHeight: 700, backgroundColor: '#15171b', title: 'Keylixir',
+    // The page draws its own title bar, `.strip`. Windows only adds its buttons, with nothing behind them: they follow the theme.
+    titleBarStyle: 'hidden', titleBarOverlay: { color: '#00000000', symbolColor: '#e8eaee', height: 32 },
     show: !QUIET && !process.argv.includes(HIDDEN),
     // Windows then never activates it, whatever a test does with it.
     focusable: !QUIET,

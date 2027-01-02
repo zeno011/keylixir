@@ -16,6 +16,25 @@ test('every page opens, without overflowing at the smallest size', async ({ app 
   }
 })
 
+test('the window is moved by the strip at its top, which holds the buttons of Windows, and nothing goes under it', async ({ app }) => {
+  const { page } = app
+  const strip = () => page.evaluate(() => {
+    const overlay = (navigator as unknown as { windowControlsOverlay: { visible: boolean } }).windowControlsOverlay
+    const box = document.querySelector('.strip')!
+    const next = document.querySelector('.welcome, .shell')!.getBoundingClientRect()
+    return {
+      buttons: overlay.visible, drag: getComputedStyle(box).getPropertyValue('-webkit-app-region'), height: box.getBoundingClientRect().height,
+      gap: next.top - box.getBoundingClientRect().bottom, below: Math.round(next.bottom - innerHeight),
+    }
+  })
+  const whole = { buttons: true, drag: 'drag', height: 32, gap: 0, below: 0 }
+  await shrink(app)
+  await expect(page.locator('.welcome')).toBeVisible()
+  await expect.poll(strip).toEqual(whole)
+  await app.connect()
+  await expect.poll(strip).toEqual(whole)
+})
+
 for (const [language, settings, said] of [
   ['en-US', 'Settings', 'Independent project, not affiliated with, approved or supported by The G-Lab.'],
   ['fr', 'Réglages', 'Projet indépendant, ni affilié à The G-Lab, ni approuvé ou soutenu par la marque.'],
@@ -166,7 +185,7 @@ test.describe('on a French computer', () => {
     await app.connect()
     for (const width of [1040, 1100, 1140, 1200, 1240]) {
       await shrink(app, width)
-      await expect.poll(() => app.page.evaluate(() => window.outerWidth), `window of ${width}`).toBe(width)
+      await expect.poll(() => app.page.evaluate(() => window.innerWidth), `window of ${width}`).toBe(width)
       expect(await overflow(app), `window of ${width}`).toBeLessThanOrEqual(0)
     }
     await app.open('Affectation')
