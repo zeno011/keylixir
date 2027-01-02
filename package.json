@@ -1,7 +1,7 @@
 {
   "name": "keylixir",
   "productName": "Keylixir",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Desktop app to set up the KEYZ ELITE 400 HE keyboard",
   "license": "GPL-3.0-or-later",
   "private": true,
@@ -32,7 +32,7 @@
     "@types/react-dom": "^19.3.0",
     "@types/w3c-web-hid": "^1.0.7",
     "@vitejs/plugin-react": "^6.3.1",
-    "electron": "^45.8.2",
+    "electron": "^45.8.3",
     "electron-builder": "^26.18.0",
     "oxlint": "^1.98.0",
     "react": "^19.3.1",
