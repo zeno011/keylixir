@@ -83,7 +83,7 @@ test('the colours light every page without covering the text, and stay still wit
   await app.open('Lighting')
   await app.page.getByRole('button', { name: 'Painted keys' }).click()
   await expect.poll(() => app.page.locator('.key[data-led]').count()).toBe(0)
-  await app.page.getByRole('button', { name: 'Lucky rainbow' }).click()
+  await app.page.locator('.effects').getByRole('button', { name: 'Rainbow', exact: true }).click()
   await expect.poll(() => app.page.locator('.key[data-led]').count()).toBeGreaterThan(90)
   await reminder().click()
   await app.page.getByRole('switch', { name: /^Live preview/ }).check()

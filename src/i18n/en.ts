@@ -72,8 +72,8 @@ export const en = {
   },
   light: {
     effects: [
-      'Static', 'Ripple', 'Breathing', 'Soft ripple', 'Spinning storm', 'Lucky rainbow', 'Bright rainbow', 'Halo', 'Sliding grid', 'Ghost shift',
-      'Flowing light', 'Sine wave', 'Bloom', 'Mosaic', 'Heavy rain', 'Endless pulse', 'Snowfall', 'Snow trail', 'Laser', 'Water rings', 'Painted keys',
+      'Static', 'Ripple', 'Breathing', 'Soft ripple', 'Whirl', 'Rainbow', 'Vivid rainbow', 'Halo', 'Moving grid', 'Ghost',
+      'Stream', 'Sine wave', 'Bloom', 'Mosaic', 'Downpour', 'Heartbeat', 'Snowfall', 'Footprints', 'Laser', 'Water rings', 'Painted keys',
     ],
     decor: ['Static', 'Ripple', 'Breathing', 'Soft ripple', 'Off', 'Trail', 'Mirrored trail', 'Pulse', 'Alternating', 'Filling', 'Painted LEDs'],
     effect: 'Effect', effectNumber: (n: number) => `Effect ${n}`, zone: 'Zone', keys: 'Keys', decorZone: (n?: number) => (n ? `Decor ${n}` : 'Decor'),

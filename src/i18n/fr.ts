@@ -71,8 +71,8 @@ export const fr: Messages = {
   },
   light: {
     effects: [
-      'Statique', 'Ondulation', 'Respiration', 'Ondulation douce', 'Tempête tournante', 'Arc-en-ciel chanceux', 'Arc-en-ciel lumineux', 'Halo', 'Grille glissante', 'Décalage fantôme',
-      'Flux lumineux', 'Sinusoïde', 'Floraison', 'Mosaïque', 'Forte pluie', 'Impulsion infinie', 'Chute de neige', 'Trace de neige', 'Laser', 'Rides sur l’eau', 'Touches peintes',
+      'Statique', 'Ondulation', 'Respiration', 'Ondulation douce', 'Tourbillon', 'Arc-en-ciel', 'Arc-en-ciel vif', 'Halo', 'Quadrillage', 'Fantôme',
+      'Courant', 'Sinusoïde', 'Floraison', 'Mosaïque', 'Averse', 'Battement', 'Chute de neige', 'Pas dans la neige', 'Laser', 'Rides sur l’eau', 'Touches peintes',
     ],
     decor: ['Statique', 'Ondulation', 'Respiration', 'Ondulation douce', 'Éteint', 'Traînée', 'Traînée en miroir', 'Pulsation', 'Alternance', 'Remplissage', 'LED peintes'],
     effect: 'Effet', effectNumber: (n) => `Effet ${n}`, zone: 'Zone', keys: 'Touches', decorZone: (n) => (n ? `Décor ${n}` : 'Décor'),
