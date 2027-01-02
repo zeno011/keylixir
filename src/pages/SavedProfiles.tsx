@@ -3,11 +3,11 @@ import type { SavedProfile } from '../desktop'
 import { download, serialize } from '../profiles/files'
 import { currentLanguage, useText } from '../i18n'
 import { isWholeList } from '../profiles/library'
-import { Button, Empty, Link } from '../liquid'
+import { Button, Empty } from '../liquid'
 import { createBackup, parseBackup, sameProfile } from '../protocol/backup'
 import { useStore } from '../state'
 import { useColourChoice } from './balance'
-import { FileButton, NameField } from '../ui/ui'
+import { FileButton, More, NameField } from '../ui/ui'
 import { parseCollection } from '../profiles/collection'
 import { useCollection } from './collection'
 import { useSaveAll } from './saveAll'
@@ -46,7 +46,7 @@ export function SavedProfiles() {
     })
   }
   const update = async (p: SavedProfile) => {
-    if (!(await confirm(m.profiles.updateTitle(p.name), m.profiles.updateBody(current), m.profiles.update))) return
+    if (!(await confirm(m.profiles.updateTitle(p.name), m.profiles.updateBody(current), m.profiles.replaceAction))) return
     if (await run(async () => library.save({ id: p.id, board, data: await copy() }), m.profiles.stored, m.profiles.reading)) balance.forget(p.id)
   }
   const remove = async (p: SavedProfile) => {
@@ -59,6 +59,8 @@ export function SavedProfiles() {
     notify(m.profiles.deleted)
   }
 
+  const storeAll = <Button onClick={() => void saveAll()}>{m.profiles.storeAll}</Button>
+
   return (
     <section>
       <h2>{m.profiles.library}</h2>
@@ -69,15 +71,18 @@ export function SavedProfiles() {
             <li key={p.id} className="saved">
               <NameField label={m.profiles.savedName(p.name)} value={p.name} onSave={(next) => read(() => library.rename(p.id, next))} />
               <Button onClick={() => load(p)}>{m.profiles.load}</Button>
+              <More name={m.profiles.moreOf(p.name)}>
+                <Button onClick={(e) => e.currentTarget.closest('li')?.querySelector<HTMLInputElement>('.name input')?.select()}>{m.common.rename}</Button>
+                <Button onClick={() => update(p)}>{m.profiles.update}</Button>
+                <Button onClick={() => read(async () => download(p.name, await library.read(p.id)))}>{m.profiles.exportFile}</Button>
+                <Button className="danger" onClick={() => remove(p)}>{m.common.delete}</Button>
+              </More>
               <div className="details">
                 <small>{[
                   // The file may not say it, or no longer.
                   !Number.isNaN(Date.parse(p.savedAt)) && m.profiles.savedOn(new Date(p.savedAt).toLocaleDateString(currentLanguage(), { dateStyle: 'medium' })),
                   users(p).length > 0 && m.profiles.usedBy(users(p).map((g) => g.name).join(', ')),
                 ].filter(Boolean).join('. ')}</small>
-                <Link onClick={() => update(p)}>{m.profiles.update}</Link>
-                <Link onClick={() => read(async () => download(p.name, await library.read(p.id)))}>{m.common.export}</Link>
-                <Link className="bad" onClick={() => remove(p)}>{m.common.delete}</Link>
               </div>
             </li>
           ))}
@@ -91,11 +96,14 @@ export function SavedProfiles() {
       ))}
       <div className="actions">
         <Button className="primary" onClick={store}>{m.profiles.store}</Button>
-        <Button onClick={() => void saveAll()}>{m.profiles.storeAll}</Button>
-        <FileButton name={m.profiles.addFile} onFile={addFile} />
-        {library.profiles.length > 0 && <Button onClick={() => void exportAll()}>{m.profiles.exportAll}</Button>}
+        {/* The first thing to do with a new keyboard: in sight until something is saved. */}
+        {!library.profiles.length && storeAll}
+        <More name={m.profiles.moreSaved} hint={m.profiles.exportAllHint}>
+          {library.profiles.length > 0 && storeAll}
+          <FileButton name={m.profiles.addFile} onFile={addFile} />
+          {library.profiles.length > 0 && <Button onClick={() => void exportAll()}>{m.profiles.exportAll}</Button>}
+        </More>
       </div>
-      {library.profiles.length > 0 && <p className="muted">{m.profiles.exportAllHint}</p>}
     </section>
   )
 }

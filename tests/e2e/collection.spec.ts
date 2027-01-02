@@ -8,7 +8,8 @@ const answer = (app: TestApp, name: string) => app.page.getByRole('dialog').getB
 const add = (app: TestApp, file: string) => library(app).locator('input[type=file]').setInputFiles(file)
 const clear = async (app: TestApp) => {
   for (let left = await names(app).count(); left; left--) {
-    await library(app).getByRole('button', { name: 'Delete' }).first().click()
+    await library(app).getByRole('button', { name: /^More for “/ }).first().click()
+    await library(app).getByRole('button', { name: 'Delete' }).click()
     await answer(app, 'Delete')
     await expect(names(app)).toHaveCount(left - 1)
   }
@@ -19,7 +20,11 @@ test('everything is exported to one file, and added again without replacing anyt
   const file = info.outputPath('all.keyz.json')
   await app.connect()
   await app.open('Profiles')
+  const more = library(app).getByRole('button', { name: 'More for the saved profiles' })
+  await more.click()
+  await expect(library(app).getByText('Add a file', { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Export everything' })).toHaveCount(0)
+  await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Save all the profiles' }).click()
   await expect(names(app)).toHaveCount(4)
   await app.programs('shooter.exe')
@@ -30,6 +35,7 @@ test('everything is exported to one file, and added again without replacing anyt
   await profile.selectOption({ label: 'Profile 3 (saved)' })
 
   await app.electron.evaluate(({ session }, path) => session.defaultSession.once('will-download', (_, item) => item.setSavePath(path)), file)
+  await more.click()
   await page.getByRole('button', { name: 'Export everything' }).click()
   await expect.poll(() => readFile(file, 'utf8').then((text) => JSON.parse(text).profiles.length, () => 0)).toBe(4)
 

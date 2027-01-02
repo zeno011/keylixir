@@ -4,7 +4,7 @@
 
 ## Avant de commencer
 
-Ouvrez **Profils** et cliquez sur **Enregistrer tous les profils** : les quatre profils du clavier sont copiés dans l’application. Un profil qui s’y trouve déjà tel quel n’est pas copié deux fois. **Enregistrer le profil actif** ne prend que l’actif. **Exporter** crée aussi un fichier, à garder ailleurs. Un profil enregistré ne contient que le système actif (Windows ou Mac).
+Ouvrez **Profils** et cliquez sur **Enregistrer tous les profils** : les quatre profils du clavier sont copiés dans l’application. Un profil qui s’y trouve déjà tel quel n’est pas copié deux fois. **Enregistrer le profil actif** ne prend que l’actif. **Exporter dans un fichier**, dans le menu **⋯** d’un profil enregistré, en fait une copie à garder ailleurs. Un profil enregistré ne contient que le système actif (Windows ou Mac).
 
 Chaque changement est écrit aussitôt dans le clavier, sauf dans **Avancé** et **Macros**, où il faut enregistrer. L’application demande avant de perdre ce qui n’est pas enregistré. Si le profil change entre-temps, avec Fn, un jeu ou l’icône à côté de l’horloge, vos modifications vous attendent sur leur page, dans leur profil, jusqu’à ce que vous quittiez l’application. Attendez deux secondes après le dernier changement avant de débrancher le clavier.
 
@@ -81,10 +81,10 @@ Le clavier a quatre macros, qui se partagent 112 actions : appuyer sur une touch
 ![Page Profils](images/fr/profiles.png)
 
 - **Dans le clavier** : les quatre profils stockés dans le clavier.
-- **Dans l’application** : votre collection, sur ce PC. **Charger** copie un profil dans le profil actif. **Mettre à jour** remplace le profil enregistré par le profil actif.
+- **Dans l’application** : votre collection, sur ce PC. **Charger** copie un profil dans le profil actif. Son menu **⋯** permet de le renommer, de le remplacer par le profil actif, de l’exporter ou de le supprimer.
 - Quand le profil que vous chargez a une autre **correction des couleurs**, l’application demande laquelle garder. Celle du clavier est en général la bonne : c’est elle qui rend le blanc vraiment blanc.
 - S’il a été enregistré avec d’autres **touches peintes**, l’application le demande aussi : les utiliser change les quatre profils du clavier.
-- **Tout exporter** crée un seul fichier avec tous les profils enregistrés et la liste des jeux, pour passer à un autre PC. Là-bas, **Ajouter un fichier** le lit : rien n’est remplacé, et ce qui est déjà présent est ignoré.
+- Les autres actions sont dans le menu **⋯** de chaque partie. **Tout exporter** crée un seul fichier avec tous les profils enregistrés et la liste des jeux, pour passer à un autre PC. Là-bas, **Ajouter un fichier** le lit : rien n’est remplacé, et ce qui est déjà présent est ignoré.
 - **Ajouter un fichier** et **Importer dans le profil actif** acceptent les sauvegardes de l’application. Un fichier `keyboard_config.json` du site officiel doit être chargé sur le site, qui l’écrit dans le clavier : enregistrez ensuite le profil dans l’application.
 - Une sauvegarde à laquelle il manque quelque chose (une touche, une zone d’éclairage ou une macro) est refusée, aussi pour un jeu : rien n’est écrit dans le clavier.
 

@@ -65,8 +65,6 @@ main > canvas.liquid-board { position: absolute; left: 0; z-index: -1; max-width
 .danger:not(.full, .toast) { color: var(--bad); }
 .danger:hover:not(:disabled, .full) { color: var(--text); }
 button.link { position: relative; isolation: isolate; overflow: hidden; background: none; border: 0; border-radius: 1px 1px 4px 4px; min-height: 0; padding: 2px 0 5px; color: var(--accent); }
-button.link.bad { color: var(--bad); }
-.link.bad .liquid-view { fill: url(#dye-danger); }
 .sign { display: block; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .muted, small { color: var(--muted); }
 button[aria-pressed='true'] small { color: inherit; font-weight: 400; }
@@ -103,6 +101,15 @@ select.upwards:open::picker(select) { clip-path: inset(-40px -30px 0); }
 .menu option:disabled { opacity: 0.45; cursor: default; }
 .menu optgroup { padding: 4px 0 0; color: var(--muted); font-size: 12px; font-weight: 400; }
 .menu optgroup option { font-size: 14px; }
+/* Actions used less often: they hang under the button with three dots, or over it near the bottom of the window. */
+.more .sign { stroke-width: 2.4; }
+.more-list {
+  position-anchor: auto; position-area: none; inset: anchor(bottom) anchor(right) auto auto; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  width: max-content; max-width: 300px; margin: 3px 0; padding: 6px; border: 0; border-radius: var(--corner); background: var(--pop); color: var(--text); box-shadow: 0 14px 24px rgb(0 0 0 / 0.6);
+}
+.more-list:popover-open { display: grid; gap: 2px; animation: settle 0.2s var(--ease); }
+.more-list > :is(button, .button) { background: none; animation: none; text-align: left; }
+.more-list small { padding: 6px 16px; }
 /* Fields: a grey shape too, with a little liquid under what is typed. See Shallow. */
 .basin { position: relative; isolation: isolate; display: inline-flex; align-items: center; min-height: 34px; padding: 0 10px; overflow: hidden; border-radius: var(--shape); background: var(--shade); cursor: text; }
 .basin:is(:hover, :focus-within):not(:has(:disabled)) { background: var(--shade-over); }
@@ -177,6 +184,7 @@ section > .slider, section > .picker, section > .slots, section > ol { width: 10
 .actions > a, dl + p > a { color: var(--accent); }
 .toolbar, .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .toolbar { min-height: 34px; }
+.heading { width: 100%; display: flex; align-items: center; justify-content: space-between; margin-block: -6px; }
 .undo { margin-left: 14px; }
 /* What to do with the brush has its own line, there from the start: the keyboard below must not move. */
 .brushes { min-height: 64px; align-content: flex-start; }

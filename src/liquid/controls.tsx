@@ -136,7 +136,7 @@ export function Button({ className = '', children, type = 'button', low, ...p }:
   )
 }
 
-const SIGNS = { up: 'M1.5 8.5 6 4l4.5 4.5', down: 'M1.5 4 6 8.5 10.5 4', cross: 'M2 2l8 8M10 2l-8 8', pen: 'M1.5 10.5 2.2 7.8 8.3 1.7l2 2-6.1 6.1zM6.9 3.1l2 2' }
+const SIGNS = { up: 'M1.5 8.5 6 4l4.5 4.5', down: 'M1.5 4 6 8.5 10.5 4', cross: 'M2 2l8 8M10 2l-8 8', pen: 'M1.5 10.5 2.2 7.8 8.3 1.7l2 2-6.1 6.1zM6.9 3.1l2 2', more: 'M1.5 6h.01M6 6h.01M10.5 6h.01' }
 /** Small sign of a button without text, with the thin line of the menus. */
 export const Sign = ({ name }: { name: keyof typeof SIGNS }) => <svg className="sign" viewBox="0 0 12 12" aria-hidden="true"><path d={SIGNS[name]} /></svg>
 

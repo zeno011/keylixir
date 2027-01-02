@@ -160,13 +160,16 @@ test('a saved profile is updated with the active one, after a confirmation, and 
   await button(app, 'Mute').click()
   await expect(page.locator('[data-key="2-1"]')).toContainText('Mute')
   await app.open('Profiles')
-  const update = page.locator('.saved').getByRole('button', { name: 'Update', exact: true })
-  await update.click()
-  await expect(dialog(app)).toContainText('Update “Mine”?')
+  const update = async () => {
+    await button(app, 'More for “Mine”').click()
+    await button(app, 'Replace with the active profile').click()
+  }
+  await update()
+  await expect(dialog(app)).toContainText('Replace “Mine”?')
   await dialog(app).getByRole('button', { name: 'Cancel' }).click()
   expect(await saved()).toEqual({ names: ['Mine'], code })
-  await update.click()
-  await dialog(app).getByRole('button', { name: 'Update', exact: true }).click()
+  await update()
+  await dialog(app).getByRole('button', { name: 'Replace', exact: true }).click()
   await expect.poll(saved).toEqual({ names: ['Mine'], code: 8418 })
 })
 

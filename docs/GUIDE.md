@@ -4,7 +4,7 @@
 
 ## Before you start
 
-Open **Profiles** and click **Save all the profiles**: the four profiles of the keyboard are copied into the app. One that is already there as it is is not copied twice. **Save the active profile** only takes the active one. **Export** also creates a file you can store elsewhere. A saved profile only holds the active system (Windows or Mac).
+Open **Profiles** and click **Save all the profiles**: the four profiles of the keyboard are copied into the app. One that is already there as it is is not copied twice. **Save the active profile** only takes the active one. **Export to a file**, in the **⋯** menu of a saved profile, makes a copy you can store elsewhere. A saved profile only holds the active system (Windows or Mac).
 
 Each change is written to the keyboard at once, except in **Advanced** and **Macros**, where you have to save. The app asks before losing what is not saved. If the profile changes meanwhile, with Fn, a game or the icon next to the clock, your changes wait for you on their page of their profile, until you quit the app. Wait two seconds after the last change before unplugging.
 
@@ -81,10 +81,10 @@ The keyboard has four macros, which share 112 actions: pressing a key is one act
 ![Profiles page](images/profiles.png)
 
 - **On the keyboard**: the four profiles stored in the keyboard.
-- **In the app**: your collection, on this PC. **Load** copies a profile into the active one. **Update** replaces the saved profile with the active one.
+- **In the app**: your collection, on this PC. **Load** copies a profile into the active one. Its **⋯** menu renames it, replaces it with the active one, exports it or deletes it.
 - When the profile you load has another **colour correction**, the app asks which one to keep. The one of the keyboard is usually the right one: it decides whether white looks white.
 - When it was saved with other **painted keys**, the app asks too: using them changes the four profiles of the keyboard.
-- **Export everything** makes one file with all the saved profiles and the list of games, to move to another PC. There, **Add a file** reads it: nothing is replaced, and what is already there is skipped.
+- The other actions are in the **⋯** menu of each part. **Export everything** makes one file with all the saved profiles and the list of games, to move to another PC. There, **Add a file** reads it: nothing is replaced, and what is already there is skipped.
 - **Add a file** and **Import into the active profile** accept backups from the app. A `keyboard_config.json` file from the official website must be loaded on the website, which writes it to the keyboard: then save the profile in the app.
 - A backup in which something is missing (a key, a lighting zone or a macro) is refused, also for a game: nothing is written to the keyboard.
 
