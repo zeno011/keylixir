@@ -100,7 +100,7 @@ Ce que vous changez pendant un jeu est enregistré dans son profil. Si vous char
 
 La peinture fait exception, puisque les quatre profils la partagent : un jeu la laisse comme elle est, et ce que vous peignez pendant un jeu reste ensuite. Les touches peintes d’un profil enregistré ne servent que quand vous le chargez à la main.
 
-Si l’application a été coupée pendant un jeu, elle remet tout en place la fois suivante. Si cette place a été modifiée entre-temps, sur un autre ordinateur par exemple, l’application n’écrit rien et affiche une ligne en haut de la page : **Choisir** ce qu’il faut garder.
+Si l’application a été coupée pendant un jeu, elle remet tout en place la fois suivante. Si cette place a été modifiée entre-temps, sur un autre ordinateur par exemple, l’application n’écrit rien et affiche une ligne en haut de la page : **Choisir** ce qu’il faut garder. Il en va de même si le clavier est réinitialisé avec **Fn + Échap** pendant un jeu : le profil enregistré du jeu reste comme il était.
 
 L’application doit être ouverte, en fenêtre ou [à côté de l’horloge](#quand-lapplication-est-hors-de-vue).
 

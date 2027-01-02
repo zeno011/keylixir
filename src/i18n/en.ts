@@ -253,7 +253,7 @@ export const en = {
   loans: {
     title: (name: string) => `What should “${name}” hold?`, copyName: (name: string) => `${name} (copy)`,
     waiting: (name: string) => `A game had borrowed the place of “${name}” on the keyboard, and it now holds something else.`,
-    body: (name: string, guest: string | undefined, parts: string) => `A game borrowed this place${guest ? ` for “${guest}”` : ''} and could not give it back. It was changed since, perhaps with Fn or on another computer${parts ? `: ${parts}` : ''}. Nothing was written. If you keep what is there, “${name}” is saved in the app first.`,
+    body: (name: string, guest: string | undefined, parts: string) => `A game borrowed this place${guest ? ` for “${guest}”` : ''} and could not give it back. It was changed since, perhaps by a factory reset, with Fn or on another computer${parts ? `: ${parts}` : ''}. Nothing was written. If you keep what is there, “${name}” is saved in the app first.`,
     lost: 'A game borrowed this place and could not give it back, and what it held before is lost. The app will leave it as it is.',
     original: (name: string) => `Put “${name}” back`, here: 'Keep what is there',
     back: (name: string) => `“${name}” is back`, kept: (name: string) => `Kept. The former profile is in the app: “${name}”`, left: 'The profile stays as it is',

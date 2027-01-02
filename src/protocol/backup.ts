@@ -176,10 +176,11 @@ export async function differsInColour(kb: Keyboard, b: Backup) {
 /**
  * Only writes what differs from the keyboard, to spare its memory. With `keepCorrection`, the keyboard keeps its colour correction:
  * the result tells whether the one of the backup is different. With `keepPainting`, it keeps what is painted, in its four profiles.
+ * `generation`: as in `sameProfile`, for a caller that did something else since it chose the profile.
  */
-export async function restoreBackup(kb: Keyboard, b: Backup, keepCorrection = false, keepPainting = false) {
+export async function restoreBackup(kb: Keyboard, b: Backup, keepCorrection = false, keepPainting = false, generation = kb.generation) {
   let aside = false
-  const { check, write } = sameProfile(kb)
+  const { check, write } = sameProfile(kb, undefined, generation)
   // To be awaited after each reading: what differs must be written in the profile that was read. The keyboard does not always
   // say that Fn changed it, and a reading left without an answer is simply sent again.
   const still = async () => {
