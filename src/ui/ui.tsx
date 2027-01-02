@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type FocusEvent, type ReactNode } from 'react'
 import { useText } from '../i18n'
-import { Button, Field, Liquid, Pour, useTube } from '../liquid'
+import { Button, Field, Liquid, Pour, Sign, useTube } from '../liquid'
 import { GROUPS, MODIFIERS, combo, label, describe } from '../protocol/keycodes'
 
 /** Slider and field: only writes to the keyboard on release or on Enter. */
@@ -136,6 +136,21 @@ export function NameField(p: { label: string; value: string; onSave: (name: stri
         onKeyDown={(e) => { if (e.key === 'Escape') { setDraft(p.value); p.onEscape?.() } }} />
       {next && next !== p.value && <Button type="submit" onBlur={left}>{m.common.rename}</Button>}
     </form>
+  )
+}
+
+/** Button that opens a small list of actions used less often. A click on one of them closes it first: the focus is then free to go elsewhere. */
+export function More({ name, hint, children }: { name: string; /** Said under the actions. */ hint?: string; children: ReactNode }) {
+  const id = useId()
+  return (
+    <>
+      <Button className="more" aria-label={name} title={name} popoverTarget={id}><Sign name="more" /></Button>
+      <div id={id} className="more-list" popover="auto" role="group" aria-label={name}
+        onClickCapture={(e) => { if ((e.target as Element).closest('button, label')) e.currentTarget.hidePopover() }}>
+        {children}
+        {hint && <small>{hint}</small>}
+      </div>
+    </>
   )
 }
 

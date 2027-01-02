@@ -6,6 +6,7 @@
 - The welcome page and **Settings → Information** say that the app is an independent project, not affiliated with The G-Lab.
 - The title bar of Windows is gone: the top of the window has the colour of the app, and keeps the buttons of Windows. Drag it to move the window.
 - The icons of the menu come from the workshop of an alchemist, filled with the colours of the theme.
+- The Profiles page is simpler: only the main actions stay in sight, and the others are in menus with three dots. “Update” is now “Replace with the active profile”.
 - Nine lighting effects have a new name, in both languages. The effects themselves and your profiles do not change.
 
 ## 1.0.2 (1 January 2027)

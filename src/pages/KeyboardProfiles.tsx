@@ -6,7 +6,7 @@ import { Button, Pour, Sign } from '../liquid'
 import { createBackup, parseBackup, restoreBackup, sameProfile } from '../protocol/backup'
 import { useStore } from '../state'
 import { useColourChoice } from './balance'
-import { FileButton, NameField } from '../ui/ui'
+import { FileButton, More, NameField } from '../ui/ui'
 
 /** The profiles stored in the keyboard itself. */
 export function KeyboardProfiles() {
@@ -43,7 +43,13 @@ export function KeyboardProfiles() {
 
   return (
     <section>
-      <h2>{m.profiles.keyboard}</h2>
+      <div className="heading">
+        <h2>{m.profiles.keyboard}</h2>
+        <More name={m.profiles.moreActive} hint={m.profiles.importHint}>
+          <Button onClick={exportFile}>{m.profiles.exportActive}</Button>
+          <FileButton name={m.profiles.importFile} onFile={importFile} />
+        </More>
+      </div>
       <p className="muted">{m.profiles.keyboardHint}</p>
       <div className="list profiles" role="group" aria-label={m.profiles.keyboard}>
         <Pour index={profiles.current} />
@@ -64,11 +70,6 @@ export function KeyboardProfiles() {
           </Fragment>
         ))}
       </div>
-      <div className="actions">
-        <Button onClick={exportFile}>{m.profiles.exportActive}</Button>
-        <FileButton name={m.profiles.importFile} onFile={importFile} />
-      </div>
-      <p className="muted">{m.profiles.importHint}</p>
     </section>
   )
 }

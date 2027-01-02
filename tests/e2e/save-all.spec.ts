@@ -23,6 +23,7 @@ test('the four profiles are saved at once, and only once', async ({ app }) => {
   await expect(page.getByText('4 profiles saved in the app')).toBeVisible()
   await expect(saved(app)).toHaveCount(4)
   await expect(app.activeProfile()).toHaveValue('2')
+  await page.getByRole('button', { name: 'More for the saved profiles' }).click()
   await all.click()
   await expect(page.getByText('4 already saved')).toBeVisible()
   await expect(saved(app)).toHaveCount(4)
