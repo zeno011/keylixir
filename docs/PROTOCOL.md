@@ -2,7 +2,7 @@
 
 This document only serves to make software compatible with this keyboard. It contains no code from the manufacturer.
 
-Description drawn from how the official website works and from measurements on a KEYZ ELITE 400 HE BW (firmware 0.0.2.0). It is not documentation from the manufacturer. **`src/protocol/codec.ts` is the reference** if they differ.
+Description drawn from two sources: reading the code that the official website sends to the browser, and measurements on a KEYZ ELITE 400 HE BW (firmware 0.0.2.0). It is not documentation from the manufacturer. **`src/protocol/codec.ts` is the reference** if they differ.
 
 ## Exchanges
 
