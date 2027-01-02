@@ -10,9 +10,9 @@ const BACK = 4200
 export const FLASK_BACK = 5500
 export const SPILL_TIME = 6200
 /** Angle of the flask when it hits the first letter. */
-export const FALL_ANGLE = 60
-/** The flask turns around the right end of its base, in its own drawing of 48 x 52. */
-export const PIVOT = [42, 49] as const
+export const FALL_ANGLE = 70
+/** The flask turns around a point at the bottom right of its belly, in its own drawing of 48 x 52. */
+export const PIVOT = [34, 46] as const
 
 interface Scene {
   width: number
@@ -25,7 +25,7 @@ interface Scene {
   dots: number[]
   /** Height of the liquid in the letters, in units of the name. */
   level: number
-  colors: { glass: string; from: string; to: string }
+  colors: { glass: string; cork: string; from: string; to: string }
 }
 
 /** Always the same "random" number for a given place, from 0 to 1. */
@@ -33,12 +33,14 @@ const chance = (n: number) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.545
 
 /** Large pieces follow the outline of the flask, splinters come on top. */
 const PIECES: number[][] = [
-  [16, 3, 32, 3, 29, 11, 23, 8, 19, 12], [19, 12, 24, 16, 22, 26, 15, 25, 19, 18], [29, 11, 29, 18, 34, 27, 27, 25, 25, 17],
-  [15, 25, 23, 27, 19, 37, 8, 38], [27, 26, 34, 27, 40, 38, 30, 36], [8, 38, 19, 38, 16, 49, 9.5, 49, 5.5, 43], [31, 37, 40, 38, 43, 45, 38, 49, 29, 49], [20, 38, 30, 37, 28, 49, 17, 49],
+  [16, 9, 32, 9, 29.4, 16, 24, 13, 18.6, 16], [18.6, 16, 24, 14, 25, 24, 16, 25, 11, 21], [29.4, 16, 37, 21, 33, 26, 25, 24, 24, 14],
+  [11, 21, 16, 25, 15, 34, 7, 32], [37, 21, 41, 32, 33, 35, 33, 26], [7, 32, 15, 34, 18, 42, 15, 46.5, 9.5, 41], [41, 32, 38.5, 41, 33, 46.5, 30, 41, 33, 35], [15, 46.5, 18, 42, 30, 41, 33, 46.5, 24, 49],
   ...Array.from({ length: 12 }, (_, i) => {
     const x = 12 + chance(i) * 24, y = 14 + chance(i + 40) * 32, size = 1.6 + chance(i + 80) * 2
     return [x, y - size, x + size * 1.3, y + size * 0.4, x - size * 0.5, y + size]
   }),
+  // The cork comes last.
+  [19.8, 1.5, 28.2, 1.5, 27.3, 7, 20.7, 7],
 ]
 
 const HEIGHTS = Float32Array.from({ length: 4096 }, (_, i) => chance(i))
@@ -229,9 +231,10 @@ export function prepareSpill(canvas: HTMLCanvasElement, scene: Scene) {
     for (let i = 0; i < points.length; i += 2) at.push(fallen(points[i], points[i + 1]))
     const x = at.reduce((sum, p) => sum + p[0], 0) / at.length
     const y = at.reduce((sum, p) => sum + p[1], 0) / at.length
-    const small = n >= 8
+    const cork = n === PIECES.length - 1
+    const small = n >= 8 && !cork
     return {
-      x, y, small, shape: at.map((p) => [p[0] - x, p[1] - y]),
+      x, y, small, cork, shape: at.map((p) => [p[0] - x, p[1] - y]),
       vx: (chance(n + 3) * 190 - 80 + (x - shock) * 1.5) * u * (small ? 1.3 : 0.8),
       vy: -(40 + chance(n + 17) * 130) * u * (small ? 1.25 : 0.8),
       spin: (chance(n + 31) - 0.5) * (small ? 22 : 11),
@@ -429,8 +432,9 @@ export function prepareSpill(canvas: HTMLCanvasElement, scene: Scene) {
       for (const [px, py] of p.shape) ctx.lineTo(px, py)
       ctx.closePath()
       ctx.globalAlpha = opacity
-      ctx.fillStyle = 'rgb(190 225 255 / 0.25)'
+      ctx.fillStyle = p.cork ? colors.cork : 'rgb(190 225 255 / 0.25)'
       ctx.fill()
+      if (p.cork) { ctx.restore(); continue }
       ctx.lineWidth = (p.small ? 0.6 : 1.1) * u
       ctx.stroke()
       ctx.restore()

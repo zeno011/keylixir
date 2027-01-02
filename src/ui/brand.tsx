@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { LETTERS, paintFlask, paintName, type Drawn } from './brandPaint'
-import { FLASK } from './glassware'
+import { CORK, FLASK } from './glassware'
 import { behindAt, calm, curve, FALL_ANGLE, FLASK_BACK, flow, joinPicture, onTick, PIVOT, prepareSpill, SPILL_TIME, useCalm } from '../liquid'
 
 /** Name shown on screen. The installed name is in package.json (productName). */
@@ -96,8 +96,9 @@ function Flask({ level, hits, broken, pictured }: { level: number; hits: number;
       <g clipPath={`url(#${id})`}>
         <g className="upright" fill={`url(#${id}-dye)`}><path className="surface behind" /><path className="surface" /><path className="surface edge" /></g>
         {[[15, 2.2, 0], [24, 1.5, 1.1], [32, 2.6, 2.1], [20, 1.2, 2.9]].map(([x, r, delay]) => <circle key={x} className="bubble" cx={x} cy="50" r={r} style={{ animationDelay: `${delay}s` }} />)}
-        <path className="shine" d="M14.5 33 10.6 40" />
+        <path className="shine" d="M12.4 28.6a12 12 0 0 1 4.3-6" />
       </g>
+      <path className="cork" d={CORK} />
       <path className="outline" d={FLASK} />
     </svg>
   )
@@ -161,7 +162,7 @@ export function Potion({ className, flask, name, heading, bar }: { className: st
       flask: { x: AROUND + vessel.offsetLeft, y: AROUND + vessel.offsetTop, unit: vessel.offsetWidth / 48 },
       word: { x: word.left - around.left, y: word.top - around.top, unit: word.width / 94 },
       letters: LETTERS, dots: DOTS, level: nameLevel(name),
-      colors: { glass: style.getPropertyValue('--glass'), from: style.getPropertyValue('--liquid-a'), to: style.getPropertyValue('--liquid-b') },
+      colors: { glass: style.getPropertyValue('--glass'), cork: getComputedStyle(box.querySelector('.cork')!).fill, from: style.getPropertyValue('--liquid-a'), to: style.getPropertyValue('--liquid-b') },
     })
   }, [ready, name])
 

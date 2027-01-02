@@ -14,6 +14,7 @@ export const fr: Messages = {
     cutUnsure: 'Une calibration a été interrompue, et votre clavier n’écrit peut-être plus. Débranchez-le, puis rebranchez-le.',
     still: 'Les couleurs affichées sont figées.', goLive: 'Activer l’aperçu en direct dans les Réglages',
     intro: 'Configurez votre KEYZ ELITE 400 HE sans navigateur. Branchez le clavier en USB et fermez l’onglet du site officiel.',
+    independent: 'Projet indépendant, ni affilié à The G-Lab, ni approuvé ou soutenu par la marque.',
     connect: 'Connecter le clavier', demo: 'Essayer sans clavier', demoBadge: 'Démo', disconnect: 'Déconnecter', activeProfile: 'Profil actif',
     version: (v) => `Version ${v}`, reading: 'Lecture du clavier', unread: 'Cette page n’a pas pu être lue.', missing: 'Le clavier n’a pas donné ce réglage.', again: 'Réessayer', releaseKeys: 'Relâchez toutes les touches pour continuer…', progress: 'Avancement',
     crash: 'Keylixir s’est arrêté à cause d’une erreur', crashHint: 'Vos profils enregistrés sont conservés. Rechargez l’application ; si l’erreur revient, installez-la de nouveau.', reload: 'Recharger',
@@ -70,8 +71,8 @@ export const fr: Messages = {
   },
   light: {
     effects: [
-      'Statique', 'Ondulation', 'Respiration', 'Ondulation douce', 'Tempête tournante', 'Arc-en-ciel chanceux', 'Arc-en-ciel lumineux', 'Halo', 'Grille glissante', 'Décalage fantôme',
-      'Flux lumineux', 'Sinusoïde', 'Floraison', 'Mosaïque', 'Forte pluie', 'Impulsion infinie', 'Chute de neige', 'Trace de neige', 'Laser', 'Rides sur l’eau', 'Touches peintes',
+      'Statique', 'Ondulation', 'Respiration', 'Ondulation douce', 'Tourbillon', 'Arc-en-ciel', 'Arc-en-ciel vif', 'Halo', 'Quadrillage', 'Fantôme',
+      'Courant', 'Sinusoïde', 'Floraison', 'Mosaïque', 'Averse', 'Battement', 'Chute de neige', 'Pas dans la neige', 'Laser', 'Rides sur l’eau', 'Touches peintes',
     ],
     decor: ['Statique', 'Ondulation', 'Respiration', 'Ondulation douce', 'Éteint', 'Traînée', 'Traînée en miroir', 'Pulsation', 'Alternance', 'Remplissage', 'LED peintes'],
     effect: 'Effet', effectNumber: (n) => `Effet ${n}`, zone: 'Zone', keys: 'Touches', decorZone: (n) => (n ? `Décor ${n}` : 'Décor'),

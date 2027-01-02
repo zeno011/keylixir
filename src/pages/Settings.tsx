@@ -108,6 +108,7 @@ export function SettingsPage() {
       <section>
         <h2>{m.settings.info}</h2>
         <dl><dt>{m.settings.app}</dt><dd>{version}</dd><dt>{m.settings.firmware}</dt><dd>{info.firmware}</dd><dt>{m.settings.board}</dt><dd>{info.boardId}</dd><dt>{m.settings.circuit}</dt><dd>{info.pcb}</dd></dl>
+        <p className="muted">{m.app.independent}</p>
         {updates.newer && <p>{m.updates.available(updates.newer)} <a href={releasePage(updates.newer)} target="_blank" rel="noreferrer">{m.updates.see}</a></p>}
         <div className="actions">
           {desktop && <Button disabled={updates.checking} onClick={async () => {

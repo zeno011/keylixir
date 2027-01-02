@@ -31,9 +31,9 @@ import { Welcome } from './Welcome'
 
 /** The first pages share the keyboard shown on screen; the others stand on their own. */
 const PAGES: { id: Tab | 'macro' | 'profiles' | 'settings'; icon: IconName }[] = [
-  { id: 'light', icon: 'bulb' }, { id: 'map', icon: 'molecule' }, { id: 'sense', icon: 'dropper' }, { id: 'adv', icon: 'roundFlask' },
-  { id: 'calibrate', icon: 'cylinder' },
-  { id: 'macro', icon: 'tubes' }, { id: 'profiles', icon: 'flask' }, { id: 'settings', icon: 'scales' },
+  { id: 'light', icon: 'sun' }, { id: 'map', icon: 'circle' }, { id: 'sense', icon: 'drop' }, { id: 'adv', icon: 'stone' },
+  { id: 'calibrate', icon: 'scales' },
+  { id: 'macro', icon: 'scroll' }, { id: 'profiles', icon: 'potion' }, { id: 'settings', icon: 'mortar' },
 ]
 type Page = (typeof PAGES)[number]['id']
 

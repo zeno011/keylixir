@@ -16,6 +16,41 @@ test('every page opens, without overflowing at the smallest size', async ({ app 
   }
 })
 
+test('the window is moved by the strip at its top, which holds the buttons of Windows, and nothing goes under it', async ({ app }) => {
+  const { page } = app
+  const strip = () => page.evaluate(() => {
+    const overlay = (navigator as unknown as { windowControlsOverlay: { visible: boolean } }).windowControlsOverlay
+    const box = document.querySelector('.strip')!
+    const next = document.querySelector('.welcome, .shell')!.getBoundingClientRect()
+    return {
+      buttons: overlay.visible, drag: getComputedStyle(box).getPropertyValue('-webkit-app-region'), height: box.getBoundingClientRect().height,
+      gap: next.top - box.getBoundingClientRect().bottom, below: Math.round(next.bottom - innerHeight),
+    }
+  })
+  const whole = { buttons: true, drag: 'drag', height: 32, gap: 0, below: 0 }
+  await shrink(app)
+  await expect(page.locator('.welcome')).toBeVisible()
+  await expect.poll(strip).toEqual(whole)
+  await app.connect()
+  await expect.poll(strip).toEqual(whole)
+})
+
+for (const [language, settings, said] of [
+  ['en-US', 'Settings', 'Independent project, not affiliated with, approved or supported by The G-Lab.'],
+  ['fr', 'Réglages', 'Projet indépendant, ni affilié à The G-Lab, ni approuvé ou soutenu par la marque.'],
+]) {
+  test.describe(language, () => {
+    test.use({ language })
+    test('the welcome page and the settings say that the app is independent', async ({ app }) => {
+      await shrink(app)
+      await expect(app.page.getByText(said)).toBeInViewport({ ratio: 1 })
+      await app.connect()
+      await app.open(settings)
+      await expect(app.page.getByText(said)).toBeVisible()
+    })
+  })
+}
+
 test('the colours light every page without covering the text, and stay still without the live preview', async ({ app }) => {
   const { page } = app
   const lit = () => page.locator('.key[data-led]').count()
@@ -48,7 +83,7 @@ test('the colours light every page without covering the text, and stay still wit
   await app.open('Lighting')
   await app.page.getByRole('button', { name: 'Painted keys' }).click()
   await expect.poll(() => app.page.locator('.key[data-led]').count()).toBe(0)
-  await app.page.getByRole('button', { name: 'Lucky rainbow' }).click()
+  await app.page.locator('.effects').getByRole('button', { name: 'Rainbow', exact: true }).click()
   await expect.poll(() => app.page.locator('.key[data-led]').count()).toBeGreaterThan(90)
   await reminder().click()
   await app.page.getByRole('switch', { name: /^Live preview/ }).check()
@@ -150,7 +185,7 @@ test.describe('on a French computer', () => {
     await app.connect()
     for (const width of [1040, 1100, 1140, 1200, 1240]) {
       await shrink(app, width)
-      await expect.poll(() => app.page.evaluate(() => window.outerWidth), `window of ${width}`).toBe(width)
+      await expect.poll(() => app.page.evaluate(() => window.innerWidth), `window of ${width}`).toBe(width)
       expect(await overflow(app), `window of ${width}`).toBeLessThanOrEqual(0)
     }
     await app.open('Affectation')

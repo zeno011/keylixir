@@ -40,6 +40,7 @@ export function Welcome({ progress, restarting, connect }: { progress: number | 
         <Select label={m.settings.language} value={currentLanguage()} options={LANGUAGES} onChange={(v) => setLanguage(v as Language)} />
         <small className="version">{m.app.version(version)}</small>
       </div>
+      <small>{m.app.independent}</small>
     </div>
   )
 }
