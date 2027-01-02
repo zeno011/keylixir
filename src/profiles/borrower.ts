@@ -2,7 +2,10 @@ import { savedOf, slotOf, switchTo, type Game } from './automation'
 import type { LibraryStorage, SavedProfile } from '../desktop'
 import { AppError } from '../i18n'
 import { serialize } from './files'
-import { afterCopy, atConnection, chooseSlot, differences, readLoan, type Loan, type LoanStorage, type Part, type StoredLoan } from './loans'
+import {
+  NOBODY, afterCopy, atConnection, changedParts, chooseSlot, differences, isFactoryName, nameInSlot, readLoan, wasReset,
+  type Loan, type LoanStorage, type Part, type StoredLoan,
+} from './loans'
 import { checkFits, correctionOf, createBackup, parseBackup, restoreBackup, type Backup } from '../protocol/backup'
 import type { Keyboard } from '../protocol/keyboard'
 
@@ -36,8 +39,6 @@ export interface View {
   loans: { slot: number; name: string; saved: string }[]
   questions: Question[]
 }
-/** Instead of a saved profile: what the slot holds belongs to none. */
-const NOBODY = ''
 export const NO_LOANS: View = { loans: [], questions: [] }
 
 /**
@@ -89,7 +90,7 @@ export class Borrower {
         const now = await createBackup(this.kb, names[slot])
         const what = atConnection(loan, now, loan.state !== null && running(loan.state.saved))
         if (what === 'ask') {
-          this.ask(loan, differences(now, (loan.state?.state === 'placed' && loan.state.placed) || loan.original))
+          this.ask(loan, changedParts(loan, loan.original, now))
           continue
         }
         this.loans.set(slot, loan)
@@ -151,7 +152,10 @@ export class Borrower {
   async keep() {
     const { current, names } = await this.kb.profiles()
     const loan = this.loans.get(current)
-    if (loan?.state?.state === 'placed') await this.record(loan, await createBackup(this.kb, names[current]))
+    if (loan?.state?.state !== 'placed') return
+    const now = await createBackup(this.kb, names[current])
+    // After a reset, the question waits for the end of the game.
+    if (!wasReset(loan, names[current], now)) await this.record(loan, now)
   }
 
   /**
@@ -183,8 +187,7 @@ export class Borrower {
     if (answer === 'original') {
       if (!loan.original) throw new AppError((m) => m.errors.loanLost)
       const { current } = await this.kb.profiles()
-      await switchTo(this.kb, slot)
-      await this.putBack(loan, loan.original)
+      await this.putBack(loan, loan.original, await this.enter(slot))
       await switchTo(this.kb, current)
     } else {
       if (loan.original) await this.library.save({ name: copyName(loan.name), board: this.board, data: serialize(loan.original) })
@@ -192,6 +195,15 @@ export class Borrower {
     }
     this.asked.delete(slot)
     this.show()
+  }
+
+  /**
+   * Activates a slot to write in it. To be given to `restoreBackup`: Fn may change the profile before the first write, while something is
+   * saved on the disk, and the new one would pass for the one chosen here.
+   */
+  private async enter(slot: number) {
+    await switchTo(this.kb, slot)
+    return this.kb.generation
   }
 
   /** A profile of the keyboard, used as it is. */
@@ -202,7 +214,8 @@ export class Borrower {
   }
   private used(slot: number) { this.lastUse.set(slot, ++this.uses) }
 
-  private async place(id: string, { defaultSlot, games, running }: Playing, replaces: (id: string, value: string) => boolean) {
+  private async place(id: string, playing: Playing, replaces: (id: string, value: string) => boolean): Promise<{ id: string; value: string; aside: boolean }> {
+    const { defaultSlot, games, running } = playing
     const entry = (await this.library.list()).find((p) => p.id === id)
     if (!entry) throw new AppError((m) => m.errors.libraryMissing)
     const read = async () => ({ ...parseBackup(await this.library.read(id), this.board), profile: entry.name })
@@ -221,9 +234,15 @@ export class Borrower {
       lastUse: names.map((_, i) => this.lastUse.get(i) ?? 0),
     }, id)
     if (slot === null) throw new AppError((m) => m.errors.noFreeSlot)
-    await switchTo(this.kb, slot)
+    const generation = await this.enter(slot)
 
     let loan = this.loans.get(slot)
+    // What the app holds about this slot is not true any more: it is given back first, then a place is chosen again. The name is looked at
+    // before the rest, which takes a second to read.
+    if (loan && isFactoryName(names[slot], slot) && wasReset(loan, names[slot], await createBackup(this.kb, names[slot]))) {
+      await this.giveBack(slot)
+      return this.place(id, playing, replaces)
+    }
     // Another profile leaves this slot. For the same one, what the app holds now is the reference: the user may have replaced it.
     if (loan?.state?.state === 'placed' && loan.state.saved !== id) await this.record(loan, await createBackup(this.kb, names[slot]))
     if (!loan) {
@@ -255,8 +274,9 @@ export class Borrower {
     }
     await this.setState(loan, 'copying', id, placed)
     this.copies++
-    await restoreBackup(this.kb, placed, false, true)
-    if (names[slot] !== entry.name) await this.kb.renameProfile(slot, entry.name)
+    await restoreBackup(this.kb, placed, false, true, generation)
+    const name = nameInSlot(slot, entry.name)
+    if (names[slot] !== name) await this.kb.renameProfile(slot, name)
     await this.setState(loan, 'placed')
     return result
   }
@@ -305,26 +325,26 @@ export class Borrower {
   private async giveBack(slot: number) {
     const loan = this.loans.get(slot)
     if (!loan?.original) return
-    await switchTo(this.kb, slot)
+    const generation = await this.enter(slot)
     const now = await createBackup(this.kb, loan.name)
-    if (loan.state?.state === 'placed') await this.record(loan, now)
-    // A copy that was cut short is not a change made by the user: only what is recognised is written over.
+    if (loan.state?.state === 'placed' && !wasReset(loan, (await this.kb.profiles()).names[slot], now)) await this.record(loan, now)
+    // Neither a copy that was cut short nor a reset is a change made by the user: only what is recognised is written over.
     else if (atConnection(loan, now, false) === 'ask') {
       this.loans.delete(slot)
-      this.ask(loan, differences(now, loan.original))
+      this.ask(loan, changedParts(loan, loan.original, now))
       return this.show()
     }
-    await this.putBack(loan, loan.original)
+    await this.putBack(loan, loan.original, generation)
     this.loans.delete(slot)
     // Free again, as if never used: a game started again finds the same place.
     this.lastUse.delete(slot)
     this.show()
   }
   /** Into the active slot. The original is only forgotten once it was read again there. */
-  private async putBack(loan: Loan, original: Backup) {
+  private async putBack(loan: Loan, original: Backup, generation: number) {
     const { slot, name } = loan
     await this.setState(loan, 'returning')
-    await restoreBackup(this.kb, original, false, true)
+    await restoreBackup(this.kb, original, false, true, generation)
     if ((await this.kb.profiles()).names[slot] !== name) await this.kb.renameProfile(slot, name)
     if (differences(await createBackup(this.kb, name), original).length) throw new AppError((m) => m.errors.loanNotBack(name))
     await this.storage.close(this.board, slot)

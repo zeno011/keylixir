@@ -83,19 +83,25 @@ export class MockKeyboard implements HidPort {
     this.sent.push(q)
     if (performance.now() < this.deafUntil) return
     if (q[0] === 2 && q[1] === 1) {
-      setTimeout(() => this.erase(q), RESET_TIME)
+      setTimeout(() => {
+        this.pressResetKey()
+        this.emit(...q)
+      }, RESET_TIME)
       return
     }
     const reply = this.reply(q)
     if (reply) queueMicrotask(() => this.emit(...reply))
   }
 
-  /** The answer only comes once everything is erased, after an unrequested gamepad state. */
-  private erase(q: Uint8Array) {
+  /**
+   * Erases everything, as a long press on Fn + Esc: the app only sees an unrequested gamepad state. This key was not measured: it is
+   * taken to do the same as the command, whose answer comes after that.
+   */
+  pressResetKey() {
     for (const key of this.store.keys()) if (!SPARED.test(key)) this.store.delete(key)
+    for (let i = 0; i < 4; i++) this.store.set(`name:${i}`, [...new TextEncoder().encode(`Profile ${i + 1}`)])
     this.profile = 0
     this.emit(16, 1, 3, 0)
-    this.emit(...q)
   }
 
   /** The painted colours are the same in every profile, like in the real one. */

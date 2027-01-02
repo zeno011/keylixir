@@ -15,10 +15,14 @@ async function loans(app: TestApp) {
   return async () => (await readdir(folder)).filter((name) => !name.endsWith('.tmp'))
 }
 
-/** A game with a saved profile runs, in the place of the second one. */
-async function play(app: TestApp) {
+/** A game with a saved profile runs, in the place of the second one. `lights`: effect of the first profiles, other than the factory one. */
+async function play(app: TestApp, lights: number[] = []) {
   const { page } = app
   await plugWhole(app, FIRMWARE)
+  await page.evaluate((modes) => {
+    const { keyboard } = window as unknown as { keyboard: { store: Map<string, number[]> } }
+    modes.forEach((mode, i) => keyboard.store.set(`${i}:light:0:0`, [1, mode, 80, 50, 0, 0]))
+  }, lights)
   await app.open('Profiles')
   await page.getByRole('button', { name: 'Save the active profile' }).click()
   const field = page.getByRole('textbox', { name: 'Name of saved profile “Profile 1”' })
@@ -137,6 +141,30 @@ for (const [answer, second] of [['Put “Profile 2” back', 'Profile 2'], ['Kee
     await app.open('Profiles')
     await expect(page.getByRole('textbox', { name: 'Name of saved profile “Profile 2 (copy)”' })).toHaveCount(second === 'Shooter' ? 1 : 0)
   })
+
+test('a keyboard reset with its own keys during a game: the saved profile stays, and the user is asked once the game closes', async ({ app }) => {
+  const { page } = app
+  await play(app, [3, 7])
+  const saved = () => app.electron.evaluate(async ({ app: main }) => {
+    const { readdir, readFile } = process.getBuiltinModule('node:fs/promises')
+    const folder = `${main.getPath('userData')}/profiles`
+    return Promise.all((await readdir(folder)).map((name) => readFile(`${folder}/${name}`, 'utf8')))
+  })
+  const before = await saved()
+  expect(before).toHaveLength(1)
+  await page.evaluate(() => { (window as unknown as { keyboard: { pressResetKey(): void } }).keyboard.pressResetKey() })
+  await expect(app.activeProfile()).toHaveValue('0')
+  await expect(names(app)).toHaveText(OWN)
+  await app.programs()
+  const reminder = page.getByText('A game had borrowed the place of “Profile 2” on the keyboard')
+  await expect(reminder).toBeVisible()
+  expect(await saved()).toEqual(before)
+  await page.getByRole('button', { name: 'Choose', exact: true }).click()
+  await expect(page.getByRole('dialog')).toContainText('perhaps by a factory reset')
+  await accept(app, 'Put “Profile 2” back')
+  await expect(reminder).toHaveCount(0)
+  expect(await saved()).toEqual(before)
+})
 
 test('another key mode during a game: the place is given back first, and the game gets its profile again', async ({ app }) => {
   const { page } = app
