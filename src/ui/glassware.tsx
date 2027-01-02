@@ -27,8 +27,13 @@ export const Divider = () => (
   </svg>
 )
 
-/** Outline of the flask of the logo, in a drawing of 48 x 52. The vials have the same. */
-export const FLASK = 'M16 3h16M19 3v15L5.5 42.5A4.5 4.5 0 0 0 9.5 49h29a4.5 4.5 0 0 0 4-6.5L29 18V3'
+/**
+ * Outline of the round flask of the logo, in a drawing of 48 x 52. The vials have the same. Not a conical one: the logo of the
+ * brand of the keyboard has one, and the app must not pass for an official one.
+ */
+export const FLASK = 'M16 9h16M18.6 9v6.9A17 17 0 1 0 29.4 15.9V9'
+/** Its cork, which the vials do not have. */
+export const CORK = 'M19.8 1.5h8.4l-.9 5.5h-6.6z'
 
 /** Glassware filled with an animated liquid. `level` goes from 0 to 1. */
 function Glass({ className, box, outline, top, bottom, level, children }: {
@@ -99,6 +104,6 @@ export const Dye = ({ color }: { color: string }) => (
 /** Vial of a profile, full when it is the active one. */
 export const Reagent = ({ index, full }: { index: number; full: boolean }) => (
   <span className={full ? 'reagent full' : 'reagent'} style={{ '--hue': HUES[index % HUES.length] } as CSSProperties}>
-    <Glass className="vial" box="0 0 48 52" outline={FLASK} top={14} bottom={49} level={full ? 0.7 : 0.220} />
+    <Glass className="vial" box="0 0 48 52" outline={FLASK} top={14} bottom={49} level={full ? 0.7 : 0.3} />
   </span>
 )

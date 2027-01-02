@@ -16,6 +16,22 @@ test('every page opens, without overflowing at the smallest size', async ({ app 
   }
 })
 
+for (const [language, settings, said] of [
+  ['en-US', 'Settings', 'Independent project, not affiliated with, approved or supported by The G-Lab.'],
+  ['fr', 'Réglages', 'Projet indépendant, ni affilié à The G-Lab, ni approuvé ou soutenu par la marque.'],
+]) {
+  test.describe(language, () => {
+    test.use({ language })
+    test('the welcome page and the settings say that the app is independent', async ({ app }) => {
+      await shrink(app)
+      await expect(app.page.getByText(said)).toBeInViewport({ ratio: 1 })
+      await app.connect()
+      await app.open(settings)
+      await expect(app.page.getByText(said)).toBeVisible()
+    })
+  })
+}
+
 test('the colours light every page without covering the text, and stay still without the live preview', async ({ app }) => {
   const { page } = app
   const lit = () => page.locator('.key[data-led]').count()

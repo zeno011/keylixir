@@ -15,6 +15,7 @@ export const en = {
     cutUnsure: 'A calibration was interrupted, and your keyboard may not type. Unplug it, then plug it in again.',
     still: 'The colours are shown without movement.', goLive: 'Turn on the live preview in Settings',
     intro: 'Set up your KEYZ ELITE 400 HE without a browser. Plug the keyboard in with its USB cable and close the official website.',
+    independent: 'Independent project, not affiliated with, approved or supported by The G-Lab.',
     connect: 'Connect the keyboard', demo: 'Try without a keyboard', demoBadge: 'Demo', disconnect: 'Disconnect', activeProfile: 'Active profile',
     version: (v: string) => `Version ${v}`, reading: 'Reading the keyboard', unread: 'This page could not be read.', missing: 'The keyboard did not give this setting.', again: 'Try again', releaseKeys: 'Release all the keys to continue…', progress: 'Progress',
     crash: 'Keylixir has stopped because of an error', crashHint: 'Your saved profiles are kept. Reload the app; if the error comes back, install it again.', reload: 'Reload',

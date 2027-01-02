@@ -1,4 +1,4 @@
-import { FLASK } from './glassware'
+import { CORK, FLASK } from './glassware'
 
 /* The logo painted for the canvas of the bar, from the shapes and the styles of its drawing: see Potion in brand.tsx. */
 
@@ -105,6 +105,11 @@ export function paintFlask(context: CanvasRenderingContext2D, svg: Drawn, ratio:
   line(c, getComputedStyle(shine), svg)
   c.stroke(new Path2D(shine.getAttribute('d')!))
   c.restore()
+  const cork = getComputedStyle(svg.querySelector('.cork')!)
+  c.fillStyle = cork.fill
+  c.fill(new Path2D(CORK))
+  line(c, cork, svg)
+  c.stroke(new Path2D(CORK))
   const outline = svg.querySelector('.outline')!
   line(c, getComputedStyle(outline), svg)
   c.stroke(new Path2D(FLASK))
